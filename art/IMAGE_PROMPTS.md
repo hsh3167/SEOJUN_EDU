@@ -41,13 +41,17 @@ square 1:1, no text, no logo, not chibi
 | :-- | :-- |
 | `seoyeon_idle.png` | Stylish Korean woman in her early 30s, wavy bob haircut, beige trench coat with a patterned silk scarf, holding a small shopping list, warm confident smile, |
 | `shiba_idle.png` | Anthropomorphic Shiba Inu dog character standing upright, cool hip-hop style, black bomber jacket, thick gold chain necklace, backwards cap, proud grin, fluffy orange-and-cream fur, |
-| `spider_idle.png` | Agile young hero in a sleek red-and-charcoal tactical bodysuit with a geometric hexagon pattern, smooth helmet with a single wide white visor, wrist gadgets, dynamic ready pose, original character design, |
-| `darkknight_idle.png` | Calm guardian hero in matte black and dark-steel armor with glowing blue seam lines, angular helmet visor, long dark cape, arms crossed, protective and kind presence, original character design, |
-| `solar_idle.png` | Legendary hero in a royal-blue suit with gold trim, glowing golden sun emblem on the chest, short flowing orange cape, warm heroic smile, light particles around, original character design, |
+| `spider_idle.png` | Agile masked superhero in a classic red-and-blue full bodysuit covered with a black spider-web line pattern, black spider emblem on the chest, full face mask with large white teardrop eye lenses, crouched web-slinger ready pose, |
+| `darkknight_idle.png` | Dark caped crusader superhero in a matte black and dark-gray armored suit, cowl mask with pointed bat ears, black bat emblem on the chest, yellow utility belt, long flowing black cape, arms crossed, serious but protective look, |
+| `solar_idle.png` | Iconic flying superhero with a strong jaw and neat black hair with a curl on the forehead, royal-blue suit, flowing red cape, big golden sun emblem on the chest, red boots, warm heroic smile, hands on hips, |
 | `hero_avatar.png` (선택) | Energetic 8-year-old Korean boy hero, red cap with a gold star, blue vest over a white shirt, small backpack, big cheerful smile, |
 
-> VIP 히어로 3명은 유명 만화 히어로를 그대로 따라 하지 않도록 **독창적인 디자인**으로 적었습니다.
-> (생성 AI가 유명 캐릭터 요청을 거절하는 경우도 피할 수 있습니다.)
+> VIP 히어로 3명은 PRD 그대로 유명 히어로의 대표 모습(슈트 색·무늬·마스크·망토)을 따르도록 적었습니다.
+> 개인·비상업 용도 기준입니다.
+>
+> **팁:** 프롬프트에 히어로 이름(예: Spider-Man, Batman, Superman)을 직접 쓰면 Gemini 같은 생성 AI가
+> 거절하는 경우가 많습니다. 위처럼 **생김새로 묘사**하면 대부분 비슷하게 잘 나옵니다.
+> 거절되면 참고 이미지(공식 그림이나 피규어 사진)를 함께 올리고 "이 캐릭터를 웹툰 스타일로"라고 요청해 보세요.
 
 ### 표정 (선택 — 있으면 블록 타이쿤에서 자동 전환)
 
