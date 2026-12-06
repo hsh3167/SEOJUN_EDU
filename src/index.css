@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #38a3ff;
+    color: #0f172a;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.font-game {
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Nintendo / Super Mario Wonder glossy 3D arcade surfaces */
+.mario-sky-bg {
+  background: linear-gradient(180deg, #2b8dff 0%, #63c5ff 55%, #b8ebff 100%);
+}
+
+.mario-card {
+  border: 3px solid #1e293b;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 0 rgba(15, 23, 42, 0.16),
+    0 7px 0 #0f172a,
+    0 14px 26px rgba(15, 23, 42, 0.25);
+}
+
+.mario-btn {
+  border: 3px solid #1e293b;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -4px 0 rgba(15, 23, 42, 0.2),
+    0 6px 0 #0f172a,
+    0 10px 20px rgba(15, 23, 42, 0.22);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+}
+
+.mario-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.mario-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 #0f172a;
+}
+
+.hud-pill {
+  border: 3px solid #1e293b;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.75),
+    0 4px 0 #0f172a;
+}
+
+.map-node-3d {
+  border: 3px solid #1e293b;
+  box-shadow:
+    inset 0 5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -5px 0 rgba(15, 23, 42, 0.22),
+    0 6px 0 #0f172a,
+    0 10px 18px rgba(15, 23, 42, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.map-node-3d:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 2px 0 #0f172a;
+}
+
+.gloss-shine {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.08) 48%,
+    transparent 50%
+  );
+}
+
+.mario-text-outline {
+  text-shadow:
+    -2px -2px 0 #0f172a,
+    2px -2px 0 #0f172a,
+    -2px 2px 0 #0f172a,
+    2px 2px 0 #0f172a,
+    0 4px 0 #0f172a;
+}
+
+@keyframes mario-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-mario-float {
+  animation: mario-float 2.6s ease-in-out infinite;
+}
+
+@keyframes node-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 5px 0 rgba(255, 255, 255, 0.6),
+      0 0 0 0 rgba(251, 208, 0, 0.8),
+      0 6px 0 #0f172a;
+  }
+  50% {
+    box-shadow:
+      inset 0 5px 0 rgba(255, 255, 255, 0.6),
+      0 0 0 14px rgba(251, 208, 0, 0),
+      0 6px 0 #0f172a;
+  }
+}
+
+.animate-node-pulse {
+  animation: node-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes webtoon-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+
+.animate-webtoon-breathe {
+  animation: webtoon-breathe 3.6s ease-in-out infinite;
+}
+
+/* Tablet portrait guard: gently guide learner to rotate Galaxy Tab horizontally */
+.portrait-guard {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .portrait-guard {
+    display: flex;
+  }
+}
