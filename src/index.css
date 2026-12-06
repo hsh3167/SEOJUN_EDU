@@ -167,3 +167,32 @@
     display: flex;
   }
 }
+
+/* Stage 1-4 train wheels */
+@keyframes train-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Intro: spinning comic burst rays */
+@keyframes intro-rays-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.intro-rays {
+  animation: intro-rays-spin 14s linear infinite;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.22) 0deg 9deg,
+    rgba(255, 255, 255, 0) 9deg 22.5deg
+  );
+}

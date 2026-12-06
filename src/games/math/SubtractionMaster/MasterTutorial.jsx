@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSpeakTutorialStep } from '../../../utils/speech';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -26,6 +27,7 @@ const TOTAL_STEPS = 7; // 0..2: 수학 비법, 3..6: 게임 방법 (4단계)
  */
 export default function MasterTutorial({ onSkip }) {
   const [step, setStep] = useState(0);
+  useSpeakTutorialStep(step);
   const [compareRight, setCompareRight] = useState(false);
   const [tenFrameStep, setTenFrameStep] = useState(0);
   const [checkedReverse, setCheckedReverse] = useState(false);
@@ -56,7 +58,7 @@ export default function MasterTutorial({ onSkip }) {
           : 'done';
 
   return (
-    <div className="mario-sky-bg fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden flex flex-col p-3 md:p-4 gap-2.5">
+    <div data-tutorial className="mario-sky-bg fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden flex flex-col p-3 md:p-4 gap-2.5">
       {/* Header */}
       <header className="shrink-0 flex items-center justify-between gap-2">
         <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-4 py-1.5 flex items-center gap-2.5">

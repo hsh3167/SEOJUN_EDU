@@ -29,6 +29,7 @@ import {
   generateRocketWave,
 } from './rocketEngine';
 import RocketTutorial from './RocketTutorial';
+import { useSpeakOnChange } from '../../../utils/speech';
 
 const MAX_HEARTS = 5;
 
@@ -239,6 +240,10 @@ export default function RocketFuel({ onBackHome, onOpenCollection }) {
   const outcomeRef = useRef(null);
 
   pausedRef.current = showTutorial || outcome === 'win' || outcome === 'gameover';
+
+  // Read aloud: each new multiplication wave, and the explanation after a miss.
+  useSpeakOnChange(`${wave.groupingText} ${wave.promptText}`, { enabled: !showTutorial && !outcome, delay: 250 });
+  useSpeakOnChange(feedback.ok ? '' : `${feedback.title} ${feedback.text}`, { enabled: !showTutorial, delay: 60 });
   difficultyRef.current = difficulty;
   waveRef.current = wave;
   showHintRef.current = showHint;

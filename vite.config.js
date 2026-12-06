@@ -77,6 +77,12 @@ export default defineConfig({
         enabled: false,
       },
       includeAssets: ['assets/icons/icon-192.png', 'assets/icons/icon-512.png'],
+      // Optimized WebP art is ~1MB in total, so precache it all: after the first
+      // visit every screen opens instantly, even offline.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,webp,png,svg}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
       manifest: {
         name: 'Hero Academy — 히어로 아카데미',
         short_name: '히어로 아카데미',

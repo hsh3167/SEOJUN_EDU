@@ -6,6 +6,7 @@ import AssetImage from '../components/AssetImage';
 import { MAP_NODE_COORDS, getWorldById } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick, playSoftHint } from '../utils/sound';
+import { prefetchGame } from '../games/loaders';
 
 export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenCollection }) {
   const world = getWorldById(worldId);
@@ -35,6 +36,11 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
   const clearedCount = world.stages.filter((s) => Boolean(clearedStages[s.id])).length;
   const selectedStage = world.stages[selectedIdx] || world.stages[0];
   const selectedCleared = clearedStages[selectedStage.id];
+
+  // Download the selected stage's game in the background so "출발하기!" opens instantly.
+  useEffect(() => {
+    prefetchGame(selectedStage.gameId);
+  }, [selectedStage.gameId]);
 
   const handleNodeClick = (idx) => {
     const stage = world.stages[idx];

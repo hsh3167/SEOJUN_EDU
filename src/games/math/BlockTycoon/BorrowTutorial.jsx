@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSpeakTutorialStep } from '../../../utils/speech';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -67,6 +68,7 @@ function OneCube({ small = false }) {
  */
 export default function BorrowTutorial({ onComplete }) {
   const [step, setStep] = useState(0);
+  useSpeakTutorialStep(step);
   const [expanded402, setExpanded402] = useState(false);
   const [reshaped232, setReshaped232] = useState(false);
   const [zeroStage, setZeroStage] = useState(0);
@@ -90,7 +92,7 @@ export default function BorrowTutorial({ onComplete }) {
   };
 
   return (
-    <div className="mario-sky-bg fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden flex flex-col p-3 md:p-4 gap-2.5">
+    <div data-tutorial className="mario-sky-bg fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden flex flex-col p-3 md:p-4 gap-2.5">
       {/* Header */}
       <header className="shrink-0 flex items-center justify-between gap-2">
         <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-4 py-1.5 flex items-center gap-2.5">

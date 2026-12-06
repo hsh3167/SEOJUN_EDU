@@ -1,6 +1,18 @@
-import { ArrowLeft, BookOpen, Coins, Shield, Star, Volume2, VolumeX } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Coins,
+  MessageCircleMore,
+  Shield,
+  Star,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick } from '../utils/sound';
+import { isSpeechSupported, speak, stopSpeaking } from '../utils/speech';
+
+const speechOk = isSpeechSupported();
 
 export default function TopHud({
   backLabel = null,
@@ -12,6 +24,8 @@ export default function TopHud({
   const stars = useAcademyStore((s) => s.stars);
   const soundEnabled = useAcademyStore((s) => s.soundEnabled);
   const toggleSound = useAcademyStore((s) => s.toggleSound);
+  const voiceEnabled = useAcademyStore((s) => s.voiceEnabled);
+  const toggleVoice = useAcademyStore((s) => s.toggleVoice);
 
   return (
     <header className="relative z-20 h-[76px] shrink-0 w-full px-4 md:px-6 flex items-center justify-between gap-3 bg-gradient-to-b from-slate-950/35 to-transparent">
@@ -77,6 +91,28 @@ export default function TopHud({
           >
             <BookOpen className="w-5 h-5 stroke-[2.5]" />
             <span className="font-game text-base">도감</span>
+          </button>
+        )}
+
+        {speechOk && (
+          <button
+            type="button"
+            onClick={() => {
+              playClick();
+              const turningOn = !voiceEnabled;
+              toggleVoice();
+              if (turningOn) speak('읽어주기를 켰어요!', { force: true });
+              else stopSpeaking();
+            }}
+            aria-label={voiceEnabled ? '읽어주기 끄기' : '읽어주기 켜기'}
+            className={`mario-btn min-w-[56px] min-h-[56px] px-3 rounded-2xl flex flex-col items-center justify-center leading-none cursor-pointer ${
+              voiceEnabled
+                ? 'bg-gradient-to-b from-[#38BDF8] to-[#049CD8] text-white'
+                : 'bg-slate-200 text-slate-600'
+            }`}
+          >
+            <MessageCircleMore className="w-5 h-5" />
+            <span className="text-[10px] font-black mt-0.5">읽어주기</span>
           </button>
         )}
 

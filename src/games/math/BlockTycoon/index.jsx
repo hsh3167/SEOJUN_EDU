@@ -14,6 +14,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import TopHud from '../../../components/TopHud';
+import { useSpeakOnChange } from '../../../utils/speech';
 import AssetImage from '../../../components/AssetImage';
 import { fxBus } from '../../../components/FxCanvas';
 import { CHARACTERS, SHOP_LEVELS } from '../../../data/academyData';
@@ -348,6 +349,10 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
       }, 1500);
     }
   };
+
+  // Read aloud: customer's order line, plus mistake reasons and hints when they appear.
+  useSpeakOnChange(fullSpeech, { enabled: !showTutorial, delay: 200 });
+  useSpeakOnChange(mistakeReason || (hintActive ? required.guideText : ''), { enabled: !showTutorial, delay: 80 });
 
   const bannerText = mistakeReason
     ? mistakeReason

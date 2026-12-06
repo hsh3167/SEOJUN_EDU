@@ -25,6 +25,7 @@ import {
   playWrong,
 } from '../../../utils/sound';
 import MasterTutorial from './MasterTutorial';
+import { useSpeakOnChange } from '../../../utils/speech';
 import {
   applyBorrowMark,
   createMasterState,
@@ -64,6 +65,10 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
   const [roundDone, setRoundDone] = useState(false);
 
   const expectation = getColumnExpectation(state);
+
+  // Read aloud: each new problem, and the hint when it is opened.
+  useSpeakOnChange(`${state.problem.a} - ${state.problem.b} = ?`, { enabled: !showIntro && !gameOver, delay: 300 });
+  useSpeakOnChange(showHint ? expectation.hintText : '', { enabled: !showIntro, delay: 80 });
 
   const startMode = (nextMode) => {
     playClick();

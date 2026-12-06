@@ -1,26 +1,53 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCw } from 'lucide-react';
 import HomeHub from './pages/HomeHub';
 import WorldMap from './pages/WorldMap';
 import StagePreview from './pages/StagePreview';
 import CollectionModal from './pages/CollectionModal';
+import IntroScreen from './pages/IntroScreen';
 import FxCanvas from './components/FxCanvas';
-import BlockTycoon from './games/math/BlockTycoon';
-import SubtractionMaster from './games/math/SubtractionMaster';
-import RocketFuel from './games/math/RocketFuel';
-import MagnetFishing from './games/science/MagnetFishing';
-import MagnetRace from './games/science/MagnetRace';
+import LoadingScreen from './components/LoadingScreen';
+import { WORLDS } from './data/academyData';
 import { useAcademyStore } from './store/useAcademyStore';
+import { preloadAssets } from './utils/preload';
+import { gameLoaders } from './games/loaders';
+
+const GAME_COMPONENTS = {
+  'block-tycoon': lazy(gameLoaders['block-tycoon']),
+  'subtraction-master': lazy(gameLoaders['subtraction-master']),
+  'rocket-fuel': lazy(gameLoaders['rocket-fuel']),
+  'train-station': lazy(gameLoaders['train-station']),
+  'magnet-fishing': lazy(gameLoaders['magnet-fishing']),
+  'magnet-race': lazy(gameLoaders['magnet-race']),
+};
+
+// "Next stage" buttons inside games: gameId -> stage it leads to.
+const NEXT_STAGE = {
+  'block-tycoon': { worldId: 'math', stageId: 'math-2', gameId: 'subtraction-master' },
+  'subtraction-master': { worldId: 'math', stageId: 'math-3', gameId: 'rocket-fuel' },
+  'rocket-fuel': { worldId: 'math', stageId: 'math-4', gameId: 'train-station' },
+  'magnet-fishing': { worldId: 'science', stageId: 'science-2', gameId: 'magnet-race' },
+};
 
 export default function App() {
-  const [route, setRoute] = useState({ view: 'home', worldId: 'math', stageId: null });
+  const [route, setRoute] = useState({ view: 'intro', worldId: 'math', stageId: null });
   const [collectionOpen, setCollectionOpen] = useState(false);
   const checkDailyReset = useAcademyStore((s) => s.checkDailyReset);
 
   useEffect(() => {
     checkDailyReset();
+    // Home + world art warms up while the intro plays.
+    preloadAssets([
+      'worlds/home_sky_bg.jpg',
+      ...WORLDS.map((w) => w.iconAsset),
+      ...WORLDS.map((w) => w.mapAsset),
+      'characters/hero_avatar.jpg',
+    ]);
   }, [checkDailyReset]);
+
+  const openCollection = () => setCollectionOpen(true);
+  const backToMap = () => setRoute((prev) => ({ view: 'world', worldId: prev.worldId, stageId: null }));
 
   const handleOpenStage = (stage) => {
     setRoute((prev) => ({
@@ -31,9 +58,46 @@ export default function App() {
     }));
   };
 
+  const renderStage = () => {
+    const Game = GAME_COMPONENTS[route.gameId];
+    if (!Game) {
+      return (
+        <StagePreview
+          worldId={route.worldId}
+          stageId={route.stageId}
+          onBackToMap={backToMap}
+          onOpenCollection={openCollection}
+        />
+      );
+    }
+    const next = NEXT_STAGE[route.gameId];
+    const goNext = next ? () => setRoute({ view: 'stage', ...next }) : undefined;
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <Game
+          onBackHome={backToMap}
+          onOpenCollection={openCollection}
+          onGoNextStage={goNext}
+          onGoAdvanced={goNext}
+        />
+      </Suspense>
+    );
+  };
+
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#38a3ff]">
       <AnimatePresence mode="wait">
+        {route.view === 'intro' && (
+          <motion.div
+            key="intro"
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{ duration: 0.3 }}
+            className="h-full w-full"
+          >
+            <IntroScreen onFinish={() => setRoute({ view: 'home', worldId: 'math', stageId: null })} />
+          </motion.div>
+        )}
+
         {route.view === 'home' && (
           <motion.div
             key="home"
@@ -45,7 +109,7 @@ export default function App() {
           >
             <HomeHub
               onSelectWorld={(worldId) => setRoute({ view: 'world', worldId, stageId: null })}
-              onOpenCollection={() => setCollectionOpen(true)}
+              onOpenCollection={openCollection}
             />
           </motion.div>
         )}
@@ -63,7 +127,7 @@ export default function App() {
               worldId={route.worldId}
               onBackHome={() => setRoute({ view: 'home', worldId: route.worldId, stageId: null })}
               onOpenStage={handleOpenStage}
-              onOpenCollection={() => setCollectionOpen(true)}
+              onOpenCollection={openCollection}
             />
           </motion.div>
         )}
@@ -77,75 +141,7 @@ export default function App() {
             transition={{ duration: 0.18 }}
             className="h-full w-full"
           >
-            {route.gameId === 'block-tycoon' ? (
-              <BlockTycoon
-                onBackHome={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onGoAdvanced={() =>
-                  setRoute({
-                    view: 'stage',
-                    worldId: 'math',
-                    stageId: 'math-2',
-                    gameId: 'subtraction-master',
-                  })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            ) : route.gameId === 'subtraction-master' ? (
-              <SubtractionMaster
-                onBackHome={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onGoNextStage={() =>
-                  setRoute({
-                    view: 'stage',
-                    worldId: 'math',
-                    stageId: 'math-3',
-                    gameId: 'rocket-fuel',
-                  })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            ) : route.gameId === 'rocket-fuel' ? (
-              <RocketFuel
-                onBackHome={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            ) : route.gameId === 'magnet-fishing' ? (
-              <MagnetFishing
-                onBackHome={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onGoNextStage={() =>
-                  setRoute({
-                    view: 'stage',
-                    worldId: 'science',
-                    stageId: 'science-2',
-                    gameId: 'magnet-race',
-                  })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            ) : route.gameId === 'magnet-race' ? (
-              <MagnetRace
-                onBackHome={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            ) : (
-              <StagePreview
-                worldId={route.worldId}
-                stageId={route.stageId}
-                onBackToMap={() =>
-                  setRoute({ view: 'world', worldId: route.worldId, stageId: null })
-                }
-                onOpenCollection={() => setCollectionOpen(true)}
-              />
-            )}
+            {renderStage()}
           </motion.div>
         )}
       </AnimatePresence>

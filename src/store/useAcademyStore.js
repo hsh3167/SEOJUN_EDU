@@ -24,6 +24,7 @@ export const useAcademyStore = create(
       maxCombo: 0,
       feverActive: false,
       soundEnabled: true,
+      voiceEnabled: true,
       unlockedCharacters: INITIAL_UNLOCKED_CHARACTERS,
       unlockedBadges: ['first-visit'],
       clearedStages: {},
@@ -45,6 +46,8 @@ export const useAcademyStore = create(
       },
 
       toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),
+
+      toggleVoice: () => set((state) => ({ voiceEnabled: !state.voiceEnabled })),
 
       resetCombo: () => set({ combo: 0, feverActive: false }),
 

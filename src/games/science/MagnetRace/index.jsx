@@ -30,6 +30,7 @@ import {
   getExpectedPole,
 } from './raceEngine';
 import RaceTutorial from './RaceTutorial';
+import { useSpeakOnChange } from '../../../utils/speech';
 
 const MAX_HEARTS = 5;
 
@@ -196,6 +197,9 @@ export default function MagnetRace({ onBackHome, onOpenCollection }) {
   const missionRef = useRef(mission);
 
   pausedRef.current = showTutorial || raceOutcome !== null;
+
+  // Read aloud: the result of each magnet gate (push/pull explanation).
+  useSpeakOnChange(`${feedback.title} ${feedback.text}`, { enabled: !showTutorial, delay: 120 });
   difficultyRef.current = difficulty;
   missionRef.current = mission;
 

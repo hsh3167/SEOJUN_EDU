@@ -30,6 +30,7 @@ import {
   evaluateFishingPick,
 } from './fishingData';
 import FishingTutorial from './FishingTutorial';
+import { useSpeakOnChange } from '../../../utils/speech';
 
 const MAX_HEARTS = 5;
 
@@ -141,6 +142,9 @@ export default function MagnetFishing({ onBackHome, onGoNextStage, onOpenCollect
   const targetPoints = FISHING_TARGETS[difficulty];
 
   pausedRef.current = showTutorial || stageResult !== null;
+
+  // Read aloud: what was caught and why it does / does not stick to the magnet.
+  useSpeakOnChange(`${feedback.title} ${feedback.text}`, { enabled: !showTutorial, delay: 120 });
   difficultyRef.current = difficulty;
 
   const initRound = useCallback((diff) => {

@@ -175,7 +175,8 @@ export const WORLDS = [
         title: '기차역 시계 & 길이',
         subtitle: '1분 단위 시각 · cm와 m',
         description: '시계를 맞추고 cm·m 다리를 이어 기차를 출발시켜요!',
-        playable: false,
+        playable: true,
+        gameId: 'train-station',
       },
       {
         id: 'math-5',

@@ -32,14 +32,17 @@ export default function AssetImage({
   const primaryRel = normalizeAssetPath(src);
   const secondaryRel = normalizeAssetPath(fallbackSrc);
 
-  const candidates = [
-    primaryRel,
-    primaryRel.replace(/\.png$/i, '.jpg'),
-    primaryRel.replace(/\.png$/i, '.webp'),
-    secondaryRel,
-    secondaryRel.replace(/\.png$/i, '.jpg'),
-    secondaryRel.replace(/\.png$/i, '.webp'),
-  ].filter(Boolean);
+  // Optimized .webp (made by `npm run images`) wins over .png/.jpg of the same name.
+  const variantsOf = (rel) =>
+    rel
+      ? [
+          rel.replace(/\.(png|jpe?g)$/i, '.webp'),
+          rel,
+          rel.replace(/\.(png|webp)$/i, '.jpg'),
+          rel.replace(/\.(jpe?g|webp)$/i, '.png'),
+        ]
+      : [];
+  const candidates = [...variantsOf(primaryRel), ...variantsOf(secondaryRel)].filter(Boolean);
 
   const resolvedRel =
     candidates.find((rel) => existingAssets.has(rel) && erroredSrc !== rel) || null;

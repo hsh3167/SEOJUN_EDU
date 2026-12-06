@@ -1,0 +1,85 @@
+# 빈 이미지 채우기 — 생성 프롬프트 & 넣는 방법
+
+앱은 그림 파일이 생기면 **자동으로** 화면에 나오도록 연결되어 있습니다.
+(인트로 패널, 1-4 기차역 손님, 블록 타이쿤 손님, 도감 모두 새 캐릭터를 자동으로 포함)
+
+## 넣는 방법 (3단계)
+
+1. 아래 프롬프트로 이미지를 생성합니다 (Gemini / Antigravity 이미지 생성 등).
+2. 원본(고화질 PNG/JPG)을 **`art/originals/<폴더>/<파일명>`** 에 저장합니다.
+   - 예: `art/originals/characters/seoyeon_idle.png`
+3. 터미널에서 실행합니다. 자동으로 크기를 줄이고 WebP로 바꿔 `public/assets/`에 넣어 줍니다.
+   ```
+   npm run images
+   ```
+
+> 원본은 `art/originals/`에만 두고, 배포되는 것은 가벼운 `.webp` 뿐입니다.
+> 코드에 적힌 확장자(.png/.jpg)와 달라도 됩니다. 같은 이름의 `.webp`를 자동으로 찾아 씁니다.
+
+---
+
+## 공통 스타일 (기존 그림과 맞추기)
+
+기존 `jiho_idle`, `minhyuk_idle`과 같은 느낌으로 맞춥니다. **모든 캐릭터 프롬프트 끝에 붙이세요.**
+
+```
+High-quality Korean webtoon manhwa illustration, clean bold lineart, cel shading,
+soft rim light, waist-up portrait facing slightly toward the viewer, centered,
+friendly confident expression, soft light-sky-blue gradient background,
+square 1:1, no text, no logo, not chibi
+```
+
+- 정사각형(1:1) 1024px 이상
+- 배경은 **연한 하늘색 그라데이션**으로 통일 (지호 그림과 동일). 투명 배경 불필요.
+- 참고: 지도 위 `hero_avatar`만 3D 애니메이션 풍이라 다른 캐릭터와 톤이 다릅니다. 통일하려면 아래 `hero_avatar` 프롬프트로 다시 만드세요(선택).
+
+---
+
+## 1. 캐릭터 — `art/originals/characters/`
+
+| 파일명 | 프롬프트 (앞부분) + 공통 스타일 |
+| :-- | :-- |
+| `seoyeon_idle.png` | Stylish Korean woman in her early 30s, wavy bob haircut, beige trench coat with a patterned silk scarf, holding a small shopping list, warm confident smile, |
+| `shiba_idle.png` | Anthropomorphic Shiba Inu dog character standing upright, cool hip-hop style, black bomber jacket, thick gold chain necklace, backwards cap, proud grin, fluffy orange-and-cream fur, |
+| `spider_idle.png` | Agile young hero in a sleek red-and-charcoal tactical bodysuit with a geometric hexagon pattern, smooth helmet with a single wide white visor, wrist gadgets, dynamic ready pose, original character design, |
+| `darkknight_idle.png` | Calm guardian hero in matte black and dark-steel armor with glowing blue seam lines, angular helmet visor, long dark cape, arms crossed, protective and kind presence, original character design, |
+| `solar_idle.png` | Legendary hero in a royal-blue suit with gold trim, glowing golden sun emblem on the chest, short flowing orange cape, warm heroic smile, light particles around, original character design, |
+| `hero_avatar.png` (선택) | Energetic 8-year-old Korean boy hero, red cap with a gold star, blue vest over a white shirt, small backpack, big cheerful smile, |
+
+> VIP 히어로 3명은 유명 만화 히어로를 그대로 따라 하지 않도록 **독창적인 디자인**으로 적었습니다.
+> (생성 AI가 유명 캐릭터 요청을 거절하는 경우도 피할 수 있습니다.)
+
+### 표정 (선택 — 있으면 블록 타이쿤에서 자동 전환)
+
+같은 캐릭터의 `_surprised.png`, `_happy.png`. 원본 그림을 참고 이미지로 넣고 표정만 바꾸세요.
+
+- `<id>_surprised.png`: `... same character and outfit, surprised wide eyes, open mouth "whoa!", hands slightly raised`
+- `<id>_happy.png`: `... same character and outfit, big joyful laugh, eyes closed with happiness, thumbs up`
+
+대상 id: `minhyuk`, `seoyeon`, `jiho`, `shiba`, `spider`, `darkknight`, `solar`
+
+---
+
+## 2. 블록 상점 배경 — `art/originals/backgrounds/`
+
+공통: `High-quality Korean webtoon background art, 16:9 landscape, first-person view from behind a shop counter looking into the shop interior, detailed lighting, atmospheric depth, bright and friendly, no people, no text` (1376×768 이상)
+
+| 파일명 | 프롬프트 (앞부분) |
+| :-- | :-- |
+| `shop_lv2.png` | Neon cyber toy-block shop, cyan and magenta indirect lighting, glass display cases with glowing block models, holographic menu board, |
+| `shop_lv3.png` | Luxury hero VIP lounge, navy and gold marble interior, hero armor display stands, large night-city window, |
+| `shop_lv4.png` | Futuristic space command department store, panoramic window showing Earth and the Milky Way, white-and-gold high-tech counter, |
+
+---
+
+## 3. 1-4 기차역 배경 (선택) — `art/originals/backgrounds/train_station.png`
+
+없어도 코드로 그린 하늘·산이 나옵니다. 넣으면 그 그림이 하늘 배경으로 바뀝니다.
+아래 1/4 정도는 코드가 그린 땅·강·선로로 덮이므로 **위쪽 하늘과 먼 풍경**이 중요합니다.
+
+```
+Wide panoramic Korean webtoon background, bright sunny sky with fluffy clouds,
+layered green mountains in the distance, a tiny countryside town far away,
+horizon in the lower third, no foreground objects, no train, no rails, no people,
+no text, 21:9 ultra-wide
+```
