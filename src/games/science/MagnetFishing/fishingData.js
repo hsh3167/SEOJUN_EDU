@@ -48,12 +48,14 @@ export const IRON_TREASURES = [
     fact: '단단한 쇠자물쇠 안에도 철이 들어 있어 자석에 붙어요!',
   },
   {
-    id: 'iron-spoon',
-    name: '쇠숟가락',
-    material: '철(스테인리스)',
+    // Note: household stainless spoons are usually NOT magnetic, so a spoon is
+    // deliberately not used here (kids may test it at home and get confused).
+    id: 'iron-pushpin',
+    name: '철 압정',
+    material: '철',
     isMagnetic: true,
-    emoji: '🥄',
-    fact: '우리가 쓰는 쇠숟가락은 철이 섞여 있어 자석에 붙어요!',
+    emoji: '📌',
+    fact: '게시판에 꽂는 압정의 뾰족한 침은 철이라서 자석에 쏙 붙어요!',
   },
   {
     id: 'iron-gear',

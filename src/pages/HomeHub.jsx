@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ChevronRight, Sparkles, Star } from 'lucide-react';
 import TopHud from '../components/TopHud';
 import AssetImage from '../components/AssetImage';
+import DailyMissionBar from '../components/DailyMissionBar';
 import { WORLDS } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick } from '../utils/sound';
@@ -112,6 +113,8 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
             );
           })}
         </div>
+
+        <DailyMissionBar />
       </main>
     </div>
   );

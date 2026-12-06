@@ -1,25 +1,18 @@
-import { ArrowLeft, CheckCircle2, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Hammer, Star } from 'lucide-react';
 import TopHud from '../components/TopHud';
 import { getWorldById } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
-import { fxBus } from '../components/FxCanvas';
-import { playClick, playSuccess } from '../utils/sound';
+import { playClick } from '../utils/sound';
 
+/**
+ * Placeholder for stages whose mini-game is not built yet.
+ * Intentionally grants no coins/stars and does not mark the stage cleared,
+ * so rewards can only be earned by actually playing.
+ */
 export default function StagePreview({ worldId, stageId, onBackToMap, onOpenCollection }) {
   const world = getWorldById(worldId);
   const stage = world.stages.find((s) => s.id === stageId) || world.stages[0];
   const clearedInfo = useAcademyStore((s) => s.clearedStages[stage.id]);
-  const completeStage = useAcademyStore((s) => s.completeStage);
-
-  const handleClearDemo = () => {
-    completeStage(stage.id, { stars: 3, coins: 30 });
-    playSuccess();
-    fxBus.confetti({ count: 55 });
-    fxBus.comicText({ text: '스테이지 클리어!', color: '#FBD000' });
-    setTimeout(() => {
-      onBackToMap();
-    }, 650);
-  };
 
   return (
     <div
@@ -55,11 +48,11 @@ export default function StagePreview({ worldId, stageId, onBackToMap, onOpenColl
 
           <div className="w-full rounded-2xl border-[3px] border-slate-900 bg-sky-50 p-4 flex flex-col items-center gap-2">
             <div className="inline-flex items-center gap-1.5 text-sm font-black text-sky-900">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>이 스테이지의 미니게임은 다음 단계에서 열립니다!</span>
+              <Hammer className="w-4 h-4 text-amber-500" />
+              <span>이 스테이지는 지금 열심히 만드는 중이에요!</span>
             </div>
             <p className="text-xs font-bold text-slate-600">
-              아래 버튼을 누르면 클리어 처리와 함께 지도에서 다음 스테이지가 열립니다.
+              조금만 기다려 주세요. 완성되면 여기서 바로 플레이할 수 있어요!
             </p>
             {clearedInfo && (
               <div className="inline-flex items-center gap-1 rounded-full bg-[#22B14C] text-white px-3 py-1 text-xs font-black">
@@ -80,15 +73,6 @@ export default function StagePreview({ worldId, stageId, onBackToMap, onOpenColl
             >
               <ArrowLeft className="w-5 h-5" />
               <span>지도로 돌아가기</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleClearDemo}
-              className="mario-btn min-w-[56px] min-h-[56px] px-6 rounded-2xl bg-[#22B14C] hover:bg-emerald-500 text-white font-black text-base flex items-center gap-2 cursor-pointer"
-            >
-              <CheckCircle2 className="w-5 h-5" />
-              <span>클리어 체험 (다음 스테이지 열기)</span>
             </button>
           </div>
         </div>

@@ -409,8 +409,10 @@ export const WORLDS = [
 
 export const DEFAULT_DAILY_MISSIONS = [
   {
+    // Progress comes from addReward(), which every mini-game calls on each success.
     id: 'serve-5',
-    title: '블록 타이쿤 5손님 완료',
+    title: '아무 게임에서 5번 성공하기',
+    emoji: '🎯',
     target: 5,
     progress: 0,
     rewardCoins: 40,
@@ -419,7 +421,8 @@ export const DEFAULT_DAILY_MISSIONS = [
   },
   {
     id: 'combo-3',
-    title: '노미스 연속 3콤보 달성',
+    title: '실수 없이 3번 연속 성공',
+    emoji: '🔥',
     target: 3,
     progress: 0,
     rewardCoins: 30,

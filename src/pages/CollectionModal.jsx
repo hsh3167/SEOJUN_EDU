@@ -4,11 +4,13 @@ import { Crown, Lock, RotateCcw, Sparkles, Store, Users, X } from 'lucide-react'
 import { CHARACTERS, SHOP_LEVELS } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import AssetImage from '../components/AssetImage';
+import HoldToConfirm from '../components/HoldToConfirm';
 import { playClick, playUpgrade } from '../utils/sound';
 import { fxBus } from '../components/FxCanvas';
 
 export default function CollectionModal({ open, onClose }) {
   const [tab, setTab] = useState('characters');
+  const [confirmReset, setConfirmReset] = useState(false);
   const coins = useAcademyStore((s) => s.coins);
   const shopLevel = useAcademyStore((s) => s.shopLevel);
   const unlockedCharacters = useAcademyStore((s) => s.unlockedCharacters);
@@ -40,7 +42,7 @@ export default function CollectionModal({ open, onClose }) {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="mario-card w-full max-w-5xl h-[86dvh] rounded-3xl bg-[#FFFDF5] flex flex-col overflow-hidden"
+            className="mario-card relative w-full max-w-5xl h-[86dvh] rounded-3xl bg-[#FFFDF5] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="shrink-0 px-5 py-3 border-b-[3px] border-slate-900 flex items-center justify-between gap-3 bg-[#38A3FF]">
@@ -93,7 +95,7 @@ export default function CollectionModal({ open, onClose }) {
                   type="button"
                   onClick={() => {
                     playClick();
-                    resetAllStageProgress();
+                    setConfirmReset(true);
                   }}
                   title="지도 스테이지 진행 초기화"
                   className="mario-btn min-w-[56px] min-h-[56px] px-3 rounded-2xl bg-white hover:bg-rose-50 text-slate-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
@@ -105,6 +107,7 @@ export default function CollectionModal({ open, onClose }) {
                   type="button"
                   onClick={() => {
                     playClick();
+                    setConfirmReset(false);
                     onClose();
                   }}
                   aria-label="도감 닫기"
@@ -229,6 +232,47 @@ export default function CollectionModal({ open, onClose }) {
                 </div>
               )}
             </div>
+
+            {confirmReset && (
+              <div className="absolute inset-0 z-10 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-6">
+                <div className="mario-card w-full max-w-md rounded-3xl bg-[#FFFDF5] p-6 flex flex-col items-center text-center gap-3">
+                  <div className="h-14 w-14 rounded-2xl bg-rose-100 border-[3px] border-slate-900 flex items-center justify-center">
+                    <RotateCcw className="w-7 h-7 text-[#E52521]" />
+                  </div>
+                  <h3 className="text-xl font-black text-slate-950">지도 진행을 처음부터 다시 할까요?</h3>
+                  <p className="text-sm font-bold text-slate-600 leading-relaxed">
+                    모든 월드의 스테이지 클리어 기록과 별 표시가 지워져요.
+                    <br />
+                    코인·캐릭터·상점 레벨은 그대로 남아요.
+                  </p>
+                  <p className="text-xs font-black text-rose-600">
+                    보호자 확인: 빨간 버튼을 3초 동안 꾹 누르세요
+                  </p>
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClick();
+                        setConfirmReset(false);
+                      }}
+                      className="mario-btn min-w-[56px] min-h-[56px] px-5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-base cursor-pointer"
+                    >
+                      아니요, 그대로 둘래요
+                    </button>
+                    <HoldToConfirm
+                      onConfirm={() => {
+                        resetAllStageProgress();
+                        setConfirmReset(false);
+                        playClick();
+                      }}
+                      className="mario-btn min-w-[150px] min-h-[56px] px-5 rounded-2xl bg-[#E52521] text-white font-black text-base cursor-pointer touch-none"
+                    >
+                      꾹 눌러서 초기화
+                    </HoldToConfirm>
+                  </div>
+                </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
