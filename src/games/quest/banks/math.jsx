@@ -49,7 +49,7 @@ const shapeName = () => {
   return choice('이 도형의 이름은 무엇일까요?', answer, sample(names.filter((n) => n !== answer), 3), {
     visual: <BigShape kind={kind} color={KIND_COLORS[kind]} />,
     hint: '꼭짓점을 하나씩 세어 봐요. 3개면 삼각형, 4개면 사각형!',
-    explain: kind === 'circle' ? '어느 쪽에서 보아도 똑같이 동그란 모양은 원이에요.' : `꼭짓점이 ${CORNERS[kind]}개라서 ${answer}이에요.`,
+    explain: kind === 'circle' ? '어느 쪽에서 보아도 똑같이 동그란 모양은 원이에요.' : `꼭짓점이 ${CORNERS[kind]}개라서 ${josa(answer, '이에요/예요')}.`,
   });
 };
 
@@ -70,7 +70,7 @@ const shapeSides = () => {
     `변이 ${n}개인 도형은 무엇일까요?`,
     SHAPE_NAMES[kind],
     POLY.filter((k) => k !== kind).map((k) => SHAPE_NAMES[k]),
-    { hint: '삼각형은 3개, 사각형은 4개… 이름 앞 숫자를 봐요!', explain: `변이 ${n}개면 ${SHAPE_NAMES[kind]}이에요.` },
+    { hint: '삼각형은 3개, 사각형은 4개… 이름 앞 숫자를 봐요!', explain: `변이 ${n}개면 ${josa(SHAPE_NAMES[kind], '이에요/예요')}.` },
   );
 };
 
@@ -325,7 +325,7 @@ const groupsTimes = () => {
     unit: '개',
     visual: <Groups groups={g} per={per} emoji={emoji} />,
     hint: `${per}씩 ${g}번 뛰어 세어 봐요.`,
-    explain: `${per}의 ${g}배는 ${per} × ${g} = ${per * g}예요.`,
+    explain: `${per}의 ${g}배는 ${per} × ${g} = ${josa(per * g, '이에요/예요')}.`,
   });
 };
 
@@ -355,7 +355,7 @@ const blocksRead = () => {
   return num('블록이 나타내는 수는 얼마일까요?', v, {
     visual: <Blocks th={th} h={h} t={t} o={o} />,
     hint: '큰 주황 블록은 1000, 파란 판은 100, 초록 막대는 10, 노란 칸은 1이에요.',
-    explain: `1000이 ${th}개, 100이 ${h}개, 10이 ${t}개, 1이 ${o}개면 ${v}예요.`,
+    explain: `1000이 ${th}개, 100이 ${h}개, 10이 ${t}개, 1이 ${o}개면 ${josa(String(v), '이에요/예요')}.`,
   });
 };
 
@@ -395,9 +395,9 @@ const readNumber = () => {
   const c = rand(1, 9);
   const forms = shuffle([a * 1000 + b * 10 + c, a * 1000 + b * 100 + c, a * 1000 + b * 100 + c * 10, a * 1000 + b * 10]);
   const n = forms[0];
-  return choice(`${n}을(를) 바르게 읽은 것은?`, toKorean(n), forms.slice(1).map(toKorean), {
+  return choice(`${josa(String(n), '을/를')} 바르게 읽은 것은?`, toKorean(n), forms.slice(1).map(toKorean), {
     hint: '0이 있는 자리는 읽지 않아요.',
-    explain: `${n}은(는) ${toKorean(n)}라고 읽어요.`,
+    explain: `${josa(String(n), '은/는')} ${toKorean(n)}라고 읽어요.`,
   });
 };
 
@@ -416,7 +416,7 @@ const skipCount = () => {
   return num(`${step}씩 뛰어 세었어요. ? 에 알맞은 수는?`, start + 4 * step, {
     visual: <PatternRow items={seq} />,
     hint: `${step === 1000 ? '천' : step === 100 ? '백' : step === 10 ? '십' : '일'}의 자리 숫자가 1씩 커져요.`,
-    explain: `${seq[3]} 다음은 ${start + 4 * step}이에요.`,
+    explain: `${seq[3]} 다음은 ${josa(start + 4 * step, '이에요/예요')}.`,
   });
 };
 
@@ -427,7 +427,7 @@ const compare4 = () => {
   const big = Math.max(a, b);
   return choice('더 큰 수를 골라요!', String(big), [String(Math.min(a, b))], {
     hint: '천의 자리부터 차례로 비교해요. 같으면 다음 자리로!',
-    explain: `${big}이(가) 더 커요.`,
+    explain: `${josa(String(big), '이/가')} 더 커요.`,
   });
 };
 
@@ -463,7 +463,7 @@ const missingFactor = () => {
   const b = rand(2, 9);
   return num(`${a} × □ = ${a * b}\n□에 알맞은 수는?`, b, {
     hint: `${a}단을 외우다가 ${a * b}가 나오는 곳을 찾아요.`,
-    explain: `${a} × ${b} = ${a * b}이니까 □는 ${b}예요.`,
+    explain: `${a} × ${b} = ${a * b}이니까 □는 ${josa(String(b), '이에요/예요')}.`,
   });
 };
 
@@ -479,7 +479,7 @@ const zeroOne = () =>
     },
     () => {
       const n = rand(2, 9);
-      return num(`1 × ${n} = ?`, n, { explain: `1에 어떤 수를 곱하면 그 수 그대로, ${n}이에요.` });
+      return num(`1 × ${n} = ?`, n, { explain: `1에 어떤 수를 곱하면 그 수 그대로, ${josa(String(n), '이에요/예요')}.` });
     },
   ])();
 
@@ -607,7 +607,7 @@ const whoFarther = () => {
   const winner = a > b ? '🧒 서준' : '🦸 민혁';
   return choice(`서준이는 ${mcm(a)}, 민혁이는 ${b}cm를 뛰었어요. 누가 더 멀리 뛰었을까요?`, winner, [a > b ? '🦸 민혁' : '🧒 서준'], {
     hint: '단위를 cm로 똑같이 맞춰서 비교해요.',
-    explain: `${mcm(a)} = ${a}cm, ${a}cm와 ${b}cm를 비교하면 더 멀리 뛴 친구는 ${winner.split(' ')[1]}이에요.`,
+    explain: `${mcm(a)} = ${a}cm, ${a}cm와 ${b}cm를 비교하면 더 멀리 뛴 친구는 ${josa(winner.split(' ')[1], '이에요/예요')}.`,
   });
 };
 
@@ -741,7 +741,7 @@ const numberPattern = () => {
   return num('수의 규칙을 찾아 ? 에 알맞은 수를 구해요.', start + 5 * step, {
     visual: <PatternRow items={seq} />,
     hint: '옆의 수와 얼마씩 차이 나는지 빼 봐요.',
-    explain: `${step}씩 커지는 규칙이라 ${seq[4]} + ${step} = ${start + 5 * step}이에요.`,
+    explain: `${step}씩 커지는 규칙이라 ${seq[4]} + ${step} = ${josa(start + 5 * step, '이에요/예요')}.`,
   });
 };
 
@@ -791,9 +791,9 @@ const threeDigit = () => rand(1, 9) * 100 + rand(0, 9) * 10 + rand(0, 9);
 
 const buildThree = () => {
   const n = threeDigit();
-  return build(`블록 공장 주문! ${n}을(를) 블록으로 만들어요.`, n, {
-    hint: `백의 자리 ${Math.floor(n / 100)}, 십의 자리 ${Math.floor(n / 10) % 10}, 일의 자리 ${n % 10}이에요.`,
-    explain: `100이 ${Math.floor(n / 100)}개, 10이 ${Math.floor(n / 10) % 10}개, 1이 ${n % 10}개면 ${n}이에요.`,
+  return build(`블록 공장 주문! ${josa(String(n), '을/를')} 블록으로 만들어요.`, n, {
+    hint: `백의 자리 ${Math.floor(n / 100)}, 십의 자리 ${Math.floor(n / 10) % 10}, 일의 자리 ${josa(n % 10, '이에요/예요')}.`,
+    explain: `100이 ${Math.floor(n / 100)}개, 10이 ${Math.floor(n / 10) % 10}개, 1이 ${n % 10}개면 ${josa(String(n), '이에요/예요')}.`,
   });
 };
 
@@ -820,7 +820,7 @@ const blocksThree = () => {
   return num('블록이 나타내는 수는 얼마일까요?', v, {
     visual: <Blocks h={h} t={t} o={o} />,
     hint: '파란 판은 100, 초록 막대는 10, 노란 칸은 1이에요.',
-    explain: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개면 ${v}예요.`,
+    explain: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개면 ${josa(String(v), '이에요/예요')}.`,
   });
 };
 
@@ -844,15 +844,15 @@ const readThree = () => {
     (v, i, arr) => arr.indexOf(v) === i,
   );
   const n = forms[0];
-  return choice(`${n}을(를) 바르게 읽은 것은?`, toKorean(n), forms.slice(1).map(toKorean), {
+  return choice(`${josa(String(n), '을/를')} 바르게 읽은 것은?`, toKorean(n), forms.slice(1).map(toKorean), {
     hint: '0이 있는 자리는 읽지 않아요.',
-    explain: `${n}은(는) ${josa(toKorean(n), '이라고/라고')} 읽어요.`,
+    explain: `${josa(String(n), '은/는')} ${josa(toKorean(n), '이라고/라고')} 읽어요.`,
   });
 };
 
 const writeThree = () => {
   const n = rand(1, 9) * 100 + pickOne([0, rand(1, 9)]) * 10 + rand(0, 9);
-  return num(`"${toKorean(n)}"을(를) 수로 쓰면?`, n, { hint: '읽지 않은 자리에는 0을 써요.', explain: `${toKorean(n)} = ${n}` });
+  return num(`"${toKorean(n)}"${josa(toKorean(n), "을/를").slice(-1)} 수로 쓰면?`, n, { hint: '읽지 않은 자리에는 0을 써요.', explain: `${toKorean(n)} = ${n}` });
 };
 
 const expandThree = () => {
@@ -862,7 +862,7 @@ const expandThree = () => {
   const n = h * 100 + t * 10 + o;
   return num(`${n} = ${h * 100} + □ + ${o}\n□에 알맞은 수는?`, t * 10, {
     hint: `${t}는 십의 자리 숫자예요.`,
-    explain: `${n} = ${h * 100} + ${t * 10} + ${o}예요.`,
+    explain: `${n} = ${h * 100} + ${t * 10} + ${josa(String(o), '이에요/예요')}.`,
   });
 };
 
@@ -877,7 +877,7 @@ const skipThree = () => {
   return num(`${step}씩 ${back ? '거꾸로 ' : ''}뛰어 세었어요. ? 에 알맞은 수는?`, start + 4 * d, {
     visual: <PatternRow items={seq} />,
     hint: `${step === 100 ? '백' : step === 10 ? '십' : '일'}의 자리 숫자가 1씩 ${back ? '작아져요' : '커져요'}.`,
-    explain: `${seq[3]} 다음은 ${start + 4 * d}이에요.`,
+    explain: `${seq[3]} 다음은 ${josa(start + 4 * d, '이에요/예요')}.`,
   });
 };
 
@@ -888,7 +888,7 @@ const compareThree = () => {
   const big = Math.max(a, b);
   return choice('더 큰 수를 골라요!', String(big), [String(Math.min(a, b))], {
     hint: '백의 자리부터 비교해요. 같으면 십의 자리, 그다음 일의 자리!',
-    explain: `${big}이(가) 더 커요.`,
+    explain: `${josa(String(big), '이/가')} 더 커요.`,
   });
 };
 
@@ -910,13 +910,13 @@ const compareSide = () => {
   const ans = a > b ? '◀ 왼쪽 수가 커요' : '오른쪽 수가 커요 ▶';
   return choiceInOrder(`${a}  ○  ${b}\n어느 쪽이 더 클까요?`, ['◀ 왼쪽 수가 커요', '오른쪽 수가 커요 ▶'], ans, {
     hint: '백의 자리와 십의 자리가 같아요. 일의 자리를 비교해요!',
-    explain: `${Math.max(a, b)}이(가) 더 커요.`,
+    explain: `${josa(Math.max(a, b), '이/가')} 더 커요.`,
   });
 };
 
 const between = () => {
   const n = rand(1, 8) * 100 + rand(1, 8) * 10 + rand(1, 8);
-  return num(`${n - 1}과(와) ${n + 1} 사이에 있는 수는?`, n, { explain: `${n - 1}, ${n}, ${n + 1}! 가운데 수는 ${n}이에요.` });
+  return num(`${josa(n - 1, '과/와')} ${n + 1} 사이에 있는 수는?`, n, { explain: `${n - 1}, ${n}, ${n + 1}! 가운데 수는 ${josa(String(n), '이에요/예요')}.` });
 };
 
 /* =================== 1학기 2단원 · 쌓기나무 =================== */
@@ -1008,7 +1008,7 @@ const addOneDigit = () => {
   const a = rand(2, 8) * 10 + rand(5, 9);
   const b = rand(10 - (a % 10), 9);
   return num(`${a} + ${b} = ?`, a + b, {
-    hint: `${b}를 둘로 나누어 ${a}을(를) 먼저 ${Math.ceil(a / 10) * 10}으로 만들어 봐요.`,
+    hint: `${josa(String(b), '을/를')} 둘로 나누어 ${josa(String(a), '을/를')} 먼저 ${Math.ceil(a / 10) * 10}으로 만들어 봐요.`,
     explain: `${a} + ${b} = ${a + b}`,
   });
 };
@@ -1055,7 +1055,7 @@ const subVertical = () => {
   const [a, b] = borrowPair();
   return num('세로셈으로 계산해요!', a - b, {
     visual: <Vertical a={a} b={b} op="-" />,
-    hint: `일의 자리 ${a % 10}에서 ${b % 10}을(를) 뺄 수 없어요. 십의 자리에서 10을 받아내려요.`,
+    hint: `일의 자리 ${a % 10}에서 ${josa(b % 10, '을/를')} 뺄 수 없어요. 십의 자리에서 10을 받아내려요.`,
     explain: `${a} - ${b} = ${a - b}`,
   });
 };
@@ -1150,8 +1150,8 @@ const addToTimes = () => {
   const b = rand(3, 5);
   const plus = Array(b).fill(a).join(' + ');
   return choice(`${plus}\n이 덧셈식을 곱셈식으로 나타내면?`, `${a} × ${b}`, [`${b} × ${b}`, `${a} × ${a}`, `${a} + ${b}`].filter((x) => x !== `${a} × ${b}`), {
-    hint: `${a}을(를) 몇 번 더했는지 세어 봐요.`,
-    explain: `${a}을(를) ${b}번 더했으니 ${a} × ${b} = ${a * b}예요.`,
+    hint: `${josa(String(a), '을/를')} 몇 번 더했는지 세어 봐요.`,
+    explain: `${josa(String(a), '을/를')} ${b}번 더했으니 ${a} × ${b} = ${josa(a * b, '이에요/예요')}.`,
   });
 };
 
@@ -1160,7 +1160,7 @@ const skipBy = () => {
   const seq = [1, 2, 3, 4].map((k) => k * step);
   return num(`${step}씩 뛰어 세어요. ? 에 알맞은 수는?`, 5 * step, {
     visual: <PatternRow items={seq} />,
-    explain: `${step}씩 5번 뛰면 ${5 * step}, 그래서 ${step} × 5 = ${5 * step}이에요.`,
+    explain: `${step}씩 5번 뛰면 ${5 * step}, 그래서 ${step} × 5 = ${josa(5 * step, '이에요/예요')}.`,
   });
 };
 
@@ -1203,7 +1203,7 @@ const setClock = (step) => () => {
   const next = h === 12 ? 1 : h + 1;
   return clock(`시계탑을 ${josa(t, '으로/로')} 맞춰 주세요!`, h, m, {
     hint: '긴바늘은 분을, 짧은바늘은 시를 가리켜요. 숫자 1칸은 5분이에요.',
-    explain: m === 0 ? `긴바늘은 12, 짧은바늘은 ${h}을(를) 가리켜요.` : `긴바늘은 ${m}분을 가리키고, 짧은바늘은 ${josa(String(h), '과/와')} ${next} 사이에 있어요.`,
+    explain: m === 0 ? `긴바늘은 12, 짧은바늘은 ${josa(String(h), '을/를')} 가리켜요.` : `긴바늘은 ${m}분을 가리키고, 짧은바늘은 ${josa(String(h), '과/와')} ${next} 사이에 있어요.`,
   });
 };
 

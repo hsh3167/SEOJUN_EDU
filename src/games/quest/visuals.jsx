@@ -157,7 +157,7 @@ export function CubeStack({ heights, small = false }) {
   return (
     <svg
       viewBox={`0 ${-dy} ${w} ${h + dy}`}
-      className={small ? 'h-16 md:h-20 w-auto' : svgCls}
+      className={small ? 'h-20 md:h-28 w-auto' : svgCls}
       style={small ? undefined : fit(260)}
     >
       {cubes}
