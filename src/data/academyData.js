@@ -164,7 +164,7 @@ export const WORLDS = [
         subtitle: '백·몇백 · 세 자리 수 만들기 · 읽고 쓰기',
         description: '100·10·1 블록을 모아 주문받은 세 자리 수를 만들고 읽고 써요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'hundred-truck',
       },
       {
         id: 'math-14',
@@ -173,7 +173,7 @@ export const WORLDS = [
         subtitle: '뛰어 세기 · 크기 비교',
         description: '1·10·100씩 뛰어 세고 더 큰 수를 골라 결승선까지 달려요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'frog-hop',
       },
       {
         id: 'math-1',
@@ -191,7 +191,7 @@ export const WORLDS = [
         subtitle: '원·삼각형·사각형·오각형·육각형',
         description: '도형을 찾고 꼭짓점과 변을 세고, 칠교판 조각을 살펴봐요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'shape-hunt',
       },
       {
         id: 'math-15',
@@ -200,7 +200,7 @@ export const WORLDS = [
         subtitle: '설명대로 쌓기 · 층과 위치',
         description: '"1층에 3개, 가운데 위에 1개" 설명대로 쌓은 모양을 찾아요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'cube-crane',
       },
       // ---- 1학기 ② · 1학기 3~6단원: 덧셈과 뺄셈 · 길이 · 분류 · 곱셈 ----
       {
@@ -210,7 +210,7 @@ export const WORLDS = [
         subtitle: '두 자리 수 덧셈 · 받아올림 · 여러 방법',
         description: '일의 자리가 10을 넘으면 받아올려요! 블록과 세로셈으로 덧셈을 정복해요.',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'balloon-pairs',
       },
       {
         id: 'math-17',
@@ -219,7 +219,7 @@ export const WORLDS = [
         subtitle: '받아내림 뺄셈 · 덧셈과 뺄셈의 관계 · □ 구하기 · 세 수',
         description: '받아내림 뺄셈을 하고, 덧셈과 뺄셈의 관계로 □ 속 숨은 수를 찾아요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'unknown-chase',
       },
       {
         id: 'math-2',
@@ -237,7 +237,7 @@ export const WORLDS = [
         subtitle: '1cm · 자로 재기 · 어림하기',
         description: '자를 대고 히어로 장비의 길이를 재고, 약 몇 cm인지 어림해요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'stretch-worm',
       },
       {
         id: 'math-8',
@@ -246,7 +246,7 @@ export const WORLDS = [
         subtitle: '기준 정해 분류하고 세기',
         description: '색깔·모양·쓰임 기준을 골라 장난감을 나누고 개수를 세어요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'sort-belt',
       },
       {
         id: 'math-18',
@@ -255,7 +255,7 @@ export const WORLDS = [
         subtitle: '묶어 세기 · 몇의 몇 배 · 곱셈식',
         description: '사탕을 몇 개씩 묶어 세고 "몇의 몇 배"를 곱셈식으로 써요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'candy-pack',
       },
       // ---- 2학기 ① · 2학기 1~3단원: 네 자리 수 · 곱셈구구 · 길이(m) ----
       {
@@ -265,7 +265,7 @@ export const WORLDS = [
         subtitle: '천 · 몇천 · 자릿값 · 크기 비교',
         description: '1000 블록을 쌓아 네 자리 수를 만들고 금고 비밀번호를 풀어요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'bank-teller',
       },
       {
         id: 'math-10',
@@ -274,7 +274,7 @@ export const WORLDS = [
         subtitle: '2~9단 · 1단과 0의 곱 · 곱셈표',
         description: '구구단 배틀에서 이기고 곱셈표의 빈칸을 채워 리그 챔피언이 돼요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'times-shooter',
       },
       {
         id: 'math-3',
@@ -292,7 +292,7 @@ export const WORLDS = [
         subtitle: '몇 m 몇 cm · 길이의 합과 차',
         description: '멀리뛰기 기록을 m와 cm로 재고 누가 얼마나 더 멀리 뛰었는지 비교해요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'long-jump',
       },
       // ---- 2학기 ② · 2학기 4~6단원: 시각과 시간 · 표와 그래프 · 규칙 ----
       {
@@ -302,7 +302,7 @@ export const WORLDS = [
         subtitle: '몇 시 몇 분 · 몇 분 전 · 1시간=60분 · 걸린 시간',
         description: '시계탑 바늘을 돌려 시각을 맞추고 걸린 시간을 구해요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'stop-clock',
       },
       {
         id: 'math-20',
@@ -311,7 +311,7 @@ export const WORLDS = [
         subtitle: '오전·오후 · 하루 24시간 · 1주일 · 1년 12개월',
         description: '하루를 오전·오후로 나누고 달력에서 날짜와 요일을 찾아요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'calendar-hunt',
       },
       {
         id: 'math-4',
@@ -329,7 +329,7 @@ export const WORLDS = [
         subtitle: '표로 정리하기 · ○ 그래프 그리기',
         description: '친구들의 대답을 표로 세고 칸에 ○를 그려 직접 그래프를 완성해요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'vote-count',
       },
       {
         id: 'math-12',
@@ -338,7 +338,7 @@ export const WORLDS = [
         subtitle: '표로 정리하고 그래프 그리기',
         description: '친구들의 투표를 표로 세고 ○ 그래프로 나타내 1등 히어로를 뽑아요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'vote-show',
       },
       {
         id: 'math-6',
@@ -347,7 +347,7 @@ export const WORLDS = [
         subtitle: '무늬·쌓은 모양·덧셈표·곱셈표 규칙',
         description: '숨은 규칙 암호를 풀고 수학 월드 보스를 깨워요!',
         playable: true,
-        gameId: 'quest-math',
+        gameId: 'pattern-boss',
         isBoss: true,
       },
     ],
