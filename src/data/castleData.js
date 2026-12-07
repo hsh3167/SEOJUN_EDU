@@ -81,6 +81,16 @@ export function getCurrentEra(built = []) {
   return open ? open.id : CASTLE_ERAS.length + 1;
 }
 
+/** How many eras are finished (0~3). */
+export function getCompletedEras(built = []) {
+  return getCurrentEra(built) - 1;
+}
+
+/** Block Tycoon shop background level (1~4): one step up per finished castle era. */
+export function getShopLevel(built = []) {
+  return Math.min(4, 1 + getCompletedEras(built));
+}
+
 /** What the castle is called right now, e.g. "나무 요새" while era 1 is being built. */
 export function getCastleTitle(built = []) {
   if (!built.length) return '빈 땅';

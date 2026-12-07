@@ -3,14 +3,21 @@ import { persist } from 'zustand/middleware';
 import {
   CHARACTERS,
   DEFAULT_DAILY_MISSIONS,
-  SHOP_LEVELS,
   WORLDS,
   getTodayKey,
 } from '../data/academyData';
 import { CASTLE_PIECES_BY_ID, getCurrentEra, getPieceStatus } from '../data/castleData';
 
-// Basic characters are always with you; special (isVip) ones are bought with coins and stars.
+// Basic characters are always with you; special (isVip) ones arrive when a castle era is finished.
 const INITIAL_UNLOCKED_CHARACTERS = CHARACTERS.filter((c) => !c.isVip).map((c) => c.id);
+
+/** Special characters earned by the castle eras finished so far that are not yet unlocked. */
+function castleCharactersToUnlock(castleBuilt = [], unlocked = []) {
+  const finished = getCurrentEra(castleBuilt) - 1;
+  return CHARACTERS.filter(
+    (c) => c.isVip && c.castleEra && c.castleEra <= finished && !unlocked.includes(c.id),
+  );
+}
 
 function createFreshMissions() {
   return DEFAULT_DAILY_MISSIONS.map((m) => ({ ...m }));
@@ -21,7 +28,6 @@ export const useAcademyStore = create(
     (set, get) => ({
       coins: 0,
       stars: 0,
-      shopLevel: 1,
       combo: 0,
       maxCombo: 0,
       feverActive: false,
@@ -159,26 +165,11 @@ export const useAcademyStore = create(
         return true;
       },
 
-      upgradeShop: () => {
-        const state = get();
-        const nextLevelInfo = SHOP_LEVELS.find((s) => s.level === state.shopLevel + 1);
-        if (!nextLevelInfo || state.coins < nextLevelInfo.cost) {
-          return { upgraded: false, newLevel: state.shopLevel, newlyUnlocked: [] };
-        }
-
-        const newLevel = nextLevelInfo.level;
-        set({
-          coins: state.coins - nextLevelInfo.cost,
-          shopLevel: newLevel,
-        });
-
-        return { upgraded: true, newLevel, newlyUnlocked: [] };
-      },
-
       /**
        * 내 성 짓기: spends coins & stars on one castle piece.
-       * Returns { ok, state, missing, piece, eraCompleted } — eraCompleted is the
-       * era id this piece just finished (for the big celebration), else null.
+       * Returns { ok, state, missing, piece, eraCompleted, newCharacters } — eraCompleted is
+       * the era id this piece just finished (for the big celebration), else null, and
+       * newCharacters are the special characters that arrive with it.
        */
       buildCastlePiece: (pieceId) => {
         const state = get();
@@ -190,33 +181,20 @@ export const useAcademyStore = create(
 
         const eraBefore = getCurrentEra(castleBuilt);
         const nextBuilt = [...castleBuilt, piece.id];
+        const newCharacters = castleCharactersToUnlock(nextBuilt, state.unlockedCharacters);
         set({
           coins: state.coins - piece.coins,
           stars: state.stars - piece.stars,
           castleBuilt: nextBuilt,
+          unlockedCharacters: [...state.unlockedCharacters, ...newCharacters.map((c) => c.id)],
         });
         const eraAfter = getCurrentEra(nextBuilt);
-        return { ok: true, piece, eraCompleted: eraAfter > eraBefore ? eraBefore : null };
-      },
-
-      /**
-       * 특수 캐릭터 사기: spends the character's price in coins and stars.
-       * Returns { ok, missingCoins, missingStars }.
-       */
-      buyCharacter: (characterId) => {
-        const state = get();
-        const char = CHARACTERS.find((c) => c.id === characterId);
-        if (!char?.price) return { ok: false, missingCoins: 0, missingStars: 0 };
-        if (state.unlockedCharacters.includes(characterId)) return { ok: true, missingCoins: 0, missingStars: 0 };
-        const missingCoins = Math.max(0, char.price.coins - state.coins);
-        const missingStars = Math.max(0, char.price.stars - state.stars);
-        if (missingCoins || missingStars) return { ok: false, missingCoins, missingStars };
-        set({
-          coins: state.coins - char.price.coins,
-          stars: state.stars - char.price.stars,
-          unlockedCharacters: [...state.unlockedCharacters, characterId],
-        });
-        return { ok: true, missingCoins: 0, missingStars: 0 };
+        return {
+          ok: true,
+          piece,
+          eraCompleted: eraAfter > eraBefore ? eraBefore : null,
+          newCharacters,
+        };
       },
 
       unlockCharacter: (characterId) => {
@@ -233,15 +211,26 @@ export const useAcademyStore = create(
     }),
     {
       name: 'hero-academy-v1',
-      version: 3,
-      // v3 adds the castle (castleBuilt). Older saves keep every coin, star and cleared stage.
+      version: 4,
+      // v3 added the castle (castleBuilt). v4 drops the shop upgrade (shopLevel): special
+      // characters now come with finished castle eras, so give any already earned.
+      // Older saves keep every coin, star, cleared stage and character.
       migrate: (persistedState) => {
         const prev = persistedState && typeof persistedState === 'object' ? persistedState : {};
+        const { shopLevel: _dropped, ...rest } = prev;
+        const castleBuilt = Array.isArray(prev.castleBuilt) ? prev.castleBuilt : [];
+        const unlocked = Array.isArray(prev.unlockedCharacters)
+          ? prev.unlockedCharacters
+          : INITIAL_UNLOCKED_CHARACTERS;
         return {
           clearedStages: {},
           seenTutorials: {},
-          ...prev,
-          castleBuilt: Array.isArray(prev.castleBuilt) ? prev.castleBuilt : [],
+          ...rest,
+          castleBuilt,
+          unlockedCharacters: [
+            ...unlocked,
+            ...castleCharactersToUnlock(castleBuilt, unlocked).map((c) => c.id),
+          ],
         };
       },
     },

@@ -1,46 +1,25 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Lock, RotateCcw, Sparkles, Star, Store, Users, X } from 'lucide-react';
-import { CHARACTERS, SHOP_LEVELS } from '../data/academyData';
+import { Crown, RotateCcw, X } from 'lucide-react';
+import { CHARACTERS } from '../data/academyData';
+import { CASTLE_ERAS, getCastleTitle, withObjectJosa } from '../data/castleData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import AssetImage from '../components/AssetImage';
 import HoldToConfirm from '../components/HoldToConfirm';
-import { playClick, playUpgrade } from '../utils/sound';
-import { fxBus } from '../components/FxCanvas';
+import { playClick } from '../utils/sound';
 
 export default function CollectionModal({ open, onClose }) {
-  const [tab, setTab] = useState('characters');
   const [confirmReset, setConfirmReset] = useState(false);
-  const coins = useAcademyStore((s) => s.coins);
-  const shopLevel = useAcademyStore((s) => s.shopLevel);
   const unlockedCharacters = useAcademyStore((s) => s.unlockedCharacters);
-  const stars = useAcademyStore((s) => s.stars);
-  const upgradeShop = useAcademyStore((s) => s.upgradeShop);
-  const buyCharacter = useAcademyStore((s) => s.buyCharacter);
+  const castleBuilt = useAcademyStore((s) => s.castleBuilt) || [];
+  const resetAllStageProgress = useAcademyStore((s) => s.resetAllStageProgress);
   const isOwned = (char) => !char.isVip || unlockedCharacters.includes(char.id);
   const ownedCount = CHARACTERS.filter(isOwned).length;
 
-  const handleBuy = (char) => {
-    const res = buyCharacter(char.id);
-    if (res.ok) {
-      playUpgrade();
-      fxBus.confetti({ count: 70 });
-      fxBus.comicText({ text: `${char.name} 합류!`, color: char.accentColor });
-    } else {
-      playClick();
-    }
-  };
-  const resetAllStageProgress = useAcademyStore((s) => s.resetAllStageProgress);
-
-  const handleUpgrade = () => {
-    const res = upgradeShop();
-    if (res.upgraded) {
-      playUpgrade();
-      fxBus.confetti({ count: 55 });
-      fxBus.comicText({ text: `Lv.${res.newLevel} 업그레이드!`, color: '#facc15' });
-    } else {
-      playClick();
-    }
+  // Special characters come when a castle era is finished in '내 성 짓기'.
+  const arrivalText = (char) => {
+    const era = CASTLE_ERAS[(char.castleEra || 1) - 1];
+    return `내 성에서 ${withObjectJosa(era.name)} 완성하면 찾아와요!`;
   };
 
   return (
@@ -67,45 +46,15 @@ export default function CollectionModal({ open, onClose }) {
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-white mario-text-outline leading-tight">
-                    히어로 도감 &amp; 상점
+                    히어로 도감
                   </h2>
                   <p className="text-xs font-bold text-slate-950 bg-white/80 rounded-full px-2.5 py-0.5 inline-block mt-0.5">
-                    캐릭터 {ownedCount}/{CHARACTERS.length} · 상점 Lv.{shopLevel}
+                    캐릭터 {ownedCount}/{CHARACTERS.length} · 내 성: {getCastleTitle(castleBuilt)}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClick();
-                    setTab('characters');
-                  }}
-                  className={`mario-btn min-w-[56px] min-h-[56px] px-4 rounded-2xl font-black text-sm flex items-center gap-2 cursor-pointer ${
-                    tab === 'characters'
-                      ? 'bg-[#FBD000] text-slate-950'
-                      : 'bg-white text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <Users className="w-4 h-4" />
-                  <span>캐릭터 ({ownedCount}/{CHARACTERS.length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClick();
-                    setTab('shops');
-                  }}
-                  className={`mario-btn min-w-[56px] min-h-[56px] px-4 rounded-2xl font-black text-sm flex items-center gap-2 cursor-pointer ${
-                    tab === 'shops'
-                      ? 'bg-[#22B14C] text-white'
-                      : 'bg-white text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <Store className="w-4 h-4" />
-                  <span>상점 (Lv.1~4)</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -135,11 +84,9 @@ export default function CollectionModal({ open, onClose }) {
 
             {/* Body */}
             <div className="flex-1 min-h-0 p-4 overflow-y-auto bg-[#FFFDF5]">
-              {tab === 'characters' ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 h-full">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 h-full">
                   {CHARACTERS.map((char) => {
                     const unlocked = isOwned(char);
-                    const canBuy = char.price && coins >= char.price.coins && stars >= char.price.stars;
                     return (
                       <div
                         key={char.id}
@@ -172,98 +119,13 @@ export default function CollectionModal({ open, onClose }) {
                             </span>
                           </div>
                           <p className="text-[11px] font-medium text-slate-600 line-clamp-2 leading-snug">
-                            {unlocked ? char.description : '코인과 별을 모아 데려올 수 있어요!'}
+                            {unlocked ? char.description : arrivalText(char)}
                           </p>
-                          {!unlocked && char.price && (
-                            <button
-                              type="button"
-                              disabled={!canBuy}
-                              onClick={() => handleBuy(char)}
-                              className={`mario-btn w-full min-h-[48px] rounded-xl font-black text-xs flex items-center justify-center gap-1.5 ${
-                                canBuy
-                                  ? 'bg-[#FBD000] hover:bg-yellow-300 text-slate-950 cursor-pointer'
-                                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              <Sparkles className="w-3.5 h-3.5" />
-                              <span>{char.price.coins} 코인</span>
-                              <Star className="w-3.5 h-3.5 fill-current" />
-                              <span>{char.price.stars}</span>
-                              <span>데려오기</span>
-                            </button>
-                          )}
                         </div>
                       </div>
                     );
                   })}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 h-full">
-                  {SHOP_LEVELS.map((shop) => {
-                    const isOwned = shopLevel >= shop.level;
-                    const isNext = shopLevel + 1 === shop.level;
-                    const canAfford = coins >= shop.cost;
-
-                    return (
-                      <div
-                        key={shop.level}
-                        className={`rounded-2xl border-[3px] border-slate-900 p-3 flex flex-col justify-between gap-2.5 shadow-[0_4px_0_#0f172a] ${
-                          isOwned ? 'bg-amber-50' : 'bg-white'
-                        }`}
-                      >
-                        <AssetImage
-                          src={shop.bgAsset}
-                          variant="background"
-                          label={shop.shortName}
-                          subtitle={shop.unlockText}
-                          accentColor={shop.accent}
-                          locked={!isOwned}
-                          className="w-full h-36 rounded-xl"
-                        />
-
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <div className="text-sm font-black text-slate-900 flex items-center gap-1.5">
-                              <span>{shop.shortName}</span>
-                              {shopLevel === shop.level && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#22B14C] text-white font-black">
-                                  운영 중
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-xs font-medium text-slate-600">{shop.unlockText}</div>
-                          </div>
-
-                          {isNext ? (
-                            <button
-                              type="button"
-                              disabled={!canAfford}
-                              onClick={handleUpgrade}
-                              className={`mario-btn min-w-[56px] min-h-[56px] px-4 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer ${
-                                canAfford
-                                  ? 'bg-[#FBD000] hover:bg-yellow-300 text-slate-950'
-                                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              <Sparkles className="w-4 h-4" />
-                              <span>{shop.cost} 코인 업그레이드</span>
-                            </button>
-                          ) : isOwned ? (
-                            <span className="text-xs font-black text-amber-800 px-3 py-2 rounded-xl bg-amber-200 border-2 border-slate-900">
-                              보유 완료
-                            </span>
-                          ) : (
-                            <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
-                              <Lock className="w-3.5 h-3.5" />
-                              {shop.cost} 코인
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              </div>
             </div>
 
             {confirmReset && (
@@ -276,7 +138,7 @@ export default function CollectionModal({ open, onClose }) {
                   <p className="text-sm font-bold text-slate-600 leading-relaxed">
                     모든 월드의 스테이지 클리어 기록과 별 표시가 지워져요.
                     <br />
-                    코인·캐릭터·상점 레벨은 그대로 남아요.
+                    코인·캐릭터·내 성은 그대로 남아요.
                   </p>
                   <p className="text-xs font-black text-rose-600">
                     보호자 확인: 빨간 버튼을 3초 동안 꾹 누르세요

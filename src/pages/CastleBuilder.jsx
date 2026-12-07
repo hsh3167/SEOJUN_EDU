@@ -4,6 +4,7 @@ import { Check, Coins, Lock, Star } from 'lucide-react';
 import TopHud from '../components/TopHud';
 import CastleScene from '../components/CastleScene';
 import CastleView from '../components/CastleView';
+import AssetImage from '../components/AssetImage';
 import { fxBus } from '../components/FxCanvas';
 import {
   CASTLE_ERAS,
@@ -230,10 +231,14 @@ export default function CastleBuilder({ onBackHome }) {
       busyRef.current = false;
       if (res.eraCompleted) {
         const era = CASTLE_ERAS[res.eraCompleted - 1];
-        setCelebrate(era);
+        // Special characters arrive with a finished era (they used to be bought in a shop).
+        const arrivals = (res.newCharacters || []).map(
+          (c) => `${c.name}${hasBatchim(c.name) ? '이' : '가'} 우리 성에 찾아왔어요!`,
+        );
+        setCelebrate({ ...era, chars: res.newCharacters || [], arrivals });
         playFanfare();
         fxBus.confetti({ count: 90 });
-        later(() => speak(era.doneLine), 600);
+        later(() => speak([era.doneLine, ...arrivals].join(' ')), 600);
       }
     }, BUILD_MS + 700);
   };
@@ -423,6 +428,28 @@ export default function CastleBuilder({ onBackHome }) {
                 {celebrate.doneTitle}
               </h2>
               <p className="font-game text-lg text-slate-700">{celebrate.doneLine}</p>
+              {celebrate.chars?.map((char, i) => (
+                <motion.div
+                  key={char.id}
+                  initial={{ opacity: 0, scale: 0.7, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ delay: 0.5, type: 'spring', stiffness: 240, damping: 14 }}
+                  className="w-full rounded-2xl border-[3px] border-slate-900 bg-gradient-to-b from-[#FFF3A3] to-[#FFD84D] p-2.5 flex items-center gap-3 shadow-[0_4px_0_#0f172a]"
+                >
+                  <AssetImage
+                    src={`${char.assetBase}_idle.png`}
+                    variant="character"
+                    label={char.name}
+                    accentColor={char.accentColor}
+                    className="h-24 w-24 shrink-0 rounded-xl bg-white"
+                  />
+                  <div className="text-left leading-tight">
+                    <div className="text-xs font-black text-rose-600">특수 캐릭터 도착!</div>
+                    <div className="font-game text-xl text-slate-950">{char.name}</div>
+                    <div className="font-game text-sm text-slate-700">{celebrate.arrivals[i]}</div>
+                  </div>
+                </motion.div>
+              ))}
               <button
                 type="button"
                 onClick={() => {

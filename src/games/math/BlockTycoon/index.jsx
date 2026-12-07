@@ -18,6 +18,7 @@ import { useSpeakOnChange } from '../../../utils/speech';
 import AssetImage from '../../../components/AssetImage';
 import { fxBus } from '../../../components/FxCanvas';
 import { CHARACTERS, SHOP_LEVELS } from '../../../data/academyData';
+import { getShopLevel } from '../../../data/castleData';
 import { useAcademyStore } from '../../../store/useAcademyStore';
 import {
   playBreak,
@@ -103,7 +104,9 @@ function VisualBlockPile({ count, unit }) {
 }
 
 export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced, nextLabel }) {
-  const shopLevel = useAcademyStore((s) => s.shopLevel);
+  // The shop background grows with the castle: one step per finished castle era.
+  const castleBuilt = useAcademyStore((s) => s.castleBuilt);
+  const shopLevel = getShopLevel(castleBuilt || []);
   const unlockedCharacters = useAcademyStore((s) => s.unlockedCharacters);
   const feverActive = useAcademyStore((s) => s.feverActive);
   const markTutorialSeen = useAcademyStore((s) => s.markTutorialSeen);
@@ -141,7 +144,7 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
 
   const currentShop = SHOP_LEVELS.find((s) => s.level === shopLevel) || SHOP_LEVELS[0];
 
-  // Basic characters plus any special ones bought in the collection.
+  // Basic characters plus the special ones that came with finished castle eras.
   const customerPool = useMemo(
     () => CHARACTERS.filter((c) => !c.isVip || unlockedCharacters.includes(c.id)),
     [unlockedCharacters],

@@ -1,10 +1,10 @@
+// 블록 타이쿤 가게 배경. 코인으로 사지 않고 '내 성 짓기' 단계를 완성할 때마다 한 단계씩 바뀌어요.
 export const SHOP_LEVELS = [
   {
     level: 1,
     name: '우드 공방',
     shortName: 'Lv.1 우드 공방',
-    cost: 0,
-    unlockText: '기본 오픈 · 손님 5명 등장',
+    unlockText: '처음 가게',
     bgAsset: 'backgrounds/shop_lv1.jpg',
     accent: '#f59e0b',
     badgeClass: 'from-amber-400 to-orange-400 border-slate-900 text-slate-950',
@@ -13,8 +13,7 @@ export const SHOP_LEVELS = [
     level: 2,
     name: '네온 사이버 샵',
     shortName: 'Lv.2 네온 사이버 샵',
-    cost: 150,
-    unlockText: '반짝이는 네온 가게로 변신',
+    unlockText: '나무 요새를 완성하면 네온 가게로 변신',
     bgAsset: 'backgrounds/shop_lv2.png',
     accent: '#22d3ee',
     badgeClass: 'from-cyan-400 to-sky-400 border-slate-900 text-slate-950',
@@ -23,8 +22,7 @@ export const SHOP_LEVELS = [
     level: 3,
     name: '히어로 VIP 라운지',
     shortName: 'Lv.3 히어로 VIP 라운지',
-    cost: 350,
-    unlockText: '황금빛 VIP 라운지로 변신',
+    unlockText: '돌 성을 완성하면 황금빛 라운지로 변신',
     bgAsset: 'backgrounds/shop_lv3.png',
     accent: '#a78bfa',
     badgeClass: 'from-violet-400 to-indigo-400 border-slate-900 text-white',
@@ -33,15 +31,15 @@ export const SHOP_LEVELS = [
     level: 4,
     name: '우주 사령부 백화점',
     shortName: 'Lv.4 우주 사령부 백화점',
-    cost: 650,
-    unlockText: '우주 백화점으로 변신',
+    unlockText: '큰 왕성을 완성하면 우주 백화점으로 변신',
     bgAsset: 'backgrounds/shop_lv4.png',
     accent: '#fbbf24',
     badgeClass: 'from-yellow-300 to-amber-400 border-slate-900 text-slate-950',
   },
 ];
 
-// 기본 5명은 처음부터 함께하고 인트로에 나와요. 특수 3명(isVip)은 코인·별로 사서 모아요.
+// 기본 5명은 처음부터 함께하고 인트로에 나와요. 특수 3명(isVip)은 '내 성 짓기'에서
+// 성 단계(castleEra)를 완성하면 찾아와요: 1 나무 요새, 2 돌 성, 3 큰 왕성.
 export const CHARACTERS = [
   {
     id: 'hana',
@@ -93,7 +91,7 @@ export const CHARACTERS = [
     name: '근육 아빠',
     title: '특수 · 힘센 아빠',
     isVip: true,
-    price: { coins: 400, stars: 5 },
+    castleEra: 1,
     accentColor: '#ef4444',
     assetBase: 'characters/dad',
     description: '팔뚝 알통이 수박만 해요! 장바구니 열 개도 새끼손가락으로 번쩍',
@@ -103,7 +101,7 @@ export const CHARACTERS = [
     name: '반짝 엄마',
     title: '특수 · 예쁜 엄마',
     isVip: true,
-    price: { coins: 400, stars: 5 },
+    castleEra: 2,
     accentColor: '#ec4899',
     assetBase: 'characters/mom',
     description: '긴 웨이브 머리에 꽃핀을 꽂은 예쁜 엄마. 윙크하면 하트가 뿅!',
@@ -113,7 +111,7 @@ export const CHARACTERS = [
     name: '스파이더맨',
     title: '특수 · 거미줄 히어로',
     isVip: true,
-    price: { coins: 800, stars: 15 },
+    castleEra: 3,
     accentColor: '#e11d48',
     assetBase: 'characters/spider',
     description: '거미줄 타고 휘익! 착지하다 거미줄이 발에 엉켜도 포즈만은 멋지게',
