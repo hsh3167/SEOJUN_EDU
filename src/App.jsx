@@ -13,22 +13,22 @@ import { useAcademyStore } from './store/useAcademyStore';
 import { preloadAssets } from './utils/preload';
 import { gameLoaders } from './games/loaders';
 
-const GAME_COMPONENTS = {
-  'block-tycoon': lazy(gameLoaders['block-tycoon']),
-  'subtraction-master': lazy(gameLoaders['subtraction-master']),
-  'rocket-fuel': lazy(gameLoaders['rocket-fuel']),
-  'train-station': lazy(gameLoaders['train-station']),
-  'magnet-fishing': lazy(gameLoaders['magnet-fishing']),
-  'magnet-race': lazy(gameLoaders['magnet-race']),
-};
+const GAME_COMPONENTS = Object.fromEntries(
+  Object.entries(gameLoaders).map(([id, load]) => [id, lazy(load)]),
+);
 
-// "Next stage" buttons inside games: gameId -> stage it leads to.
-const NEXT_STAGE = {
-  'block-tycoon': { worldId: 'math', stageId: 'math-2', gameId: 'subtraction-master' },
-  'subtraction-master': { worldId: 'math', stageId: 'math-3', gameId: 'rocket-fuel' },
-  'rocket-fuel': { worldId: 'math', stageId: 'math-4', gameId: 'train-station' },
-  'magnet-fishing': { worldId: 'science', stageId: 'science-2', gameId: 'magnet-race' },
-};
+// "Next stage" buttons inside games lead to the next stage of the same world.
+function getNextStage(worldId, stageId) {
+  const world = WORLDS.find((w) => w.id === worldId);
+  if (!world) return null;
+  const idx = world.stages.findIndex((s) => s.id === stageId);
+  const next = idx >= 0 ? world.stages[idx + 1] : null;
+  if (!next) return null;
+  return {
+    route: { view: 'stage', worldId, stageId: next.id, gameId: next.gameId || null },
+    label: `${next.code} ${next.title}`,
+  };
+}
 
 export default function App() {
   const [route, setRoute] = useState({ view: 'intro', worldId: 'math', stageId: null });
@@ -70,11 +70,15 @@ export default function App() {
         />
       );
     }
-    const next = NEXT_STAGE[route.gameId];
-    const goNext = next ? () => setRoute({ view: 'stage', ...next }) : undefined;
+    const next = getNextStage(route.worldId, route.stageId);
+    const goNext = next ? () => setRoute(next.route) : undefined;
     return (
       <Suspense fallback={<LoadingScreen />}>
         <Game
+          key={route.stageId}
+          worldId={route.worldId}
+          stageId={route.stageId}
+          nextLabel={next?.label}
           onBackHome={backToMap}
           onOpenCollection={openCollection}
           onGoNextStage={goNext}

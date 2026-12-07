@@ -171,7 +171,8 @@ export const WORLDS = [
         title: '도형 설계사',
         subtitle: '원·삼각형·사각형·오각형·육각형',
         description: '칠교판 조각과 쌓기나무로 멋진 성을 똑같이 지어요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-2',
@@ -188,7 +189,8 @@ export const WORLDS = [
         title: '자로 재는 히어로 공방',
         subtitle: '1cm · 자로 재기 · 어림하기',
         description: '자를 대고 히어로 장비의 길이를 재고, 약 몇 cm인지 어림해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-8',
@@ -196,7 +198,8 @@ export const WORLDS = [
         title: '장난감 정리 대작전',
         subtitle: '기준 정해 분류하고 세기',
         description: '색깔·모양·쓰임 기준을 골라 장난감을 나누고 개수를 세어요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-3',
@@ -214,7 +217,8 @@ export const WORLDS = [
         title: '천 블록 은행',
         subtitle: '천 · 몇천 · 자릿값 · 크기 비교',
         description: '1000 블록을 쌓아 네 자리 수를 만들고 금고 비밀번호를 풀어요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-10',
@@ -222,7 +226,8 @@ export const WORLDS = [
         title: '구구단 히어로 리그',
         subtitle: '2~9단 · 1단과 0의 곱 · 곱셈표',
         description: '구구단 배틀에서 이기고 곱셈표의 빈칸을 채워 리그 챔피언이 돼요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-11',
@@ -230,7 +235,8 @@ export const WORLDS = [
         title: '줄자 점프 대회',
         subtitle: '몇 m 몇 cm · 길이의 합과 차',
         description: '멀리뛰기 기록을 m와 cm로 재고 누가 얼마나 더 멀리 뛰었는지 비교해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-4',
@@ -247,7 +253,8 @@ export const WORLDS = [
         title: '히어로 인기투표',
         subtitle: '표로 정리하고 그래프 그리기',
         description: '친구들의 투표를 표로 세고 ○ 그래프로 나타내 1등 히어로를 뽑아요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-6',
@@ -255,7 +262,8 @@ export const WORLDS = [
         title: '규칙 탐정 보스 성',
         subtitle: '무늬·쌓은 모양·덧셈표·곱셈표 규칙',
         description: '숨은 규칙 암호를 풀고 수학 월드 보스를 깨워요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-math',
         isBoss: true,
       },
     ],
@@ -303,7 +311,8 @@ export const WORLDS = [
         title: '미니 정원 타임랩스',
         subtitle: '씨앗 심고 싹 키우기',
         description: '씨앗을 심고 햇빛과 물을 주어 싹 → 꽃 → 열매까지 키워요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-nature',
       },
       {
         id: 'science-5',
@@ -311,7 +320,8 @@ export const WORLDS = [
         title: '동물 친구 탐구소',
         subtitle: '동물의 생김새와 움직임 · 반려동물 안전',
         description: '땅·물·하늘 동물의 움직임을 비교하고 반려동물과 안전하게 지내는 법을 배워요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-nature',
       },
       {
         id: 'science-3',
@@ -319,7 +329,8 @@ export const WORLDS = [
         title: '풍덩! 부력 실험실',
         subtitle: '물에 뜨고 가라앉는 물체',
         description: '어떤 물체가 물에 뜰지 예측하고 실험해 보아요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-nature',
       },
       {
         id: 'science-6',
@@ -327,7 +338,8 @@ export const WORLDS = [
         title: '자연 탐구 보스 성',
         subtitle: '사계절 · 물의 변신 · 야외 안전',
         description: '사계절 변화, 얼음·물·수증기, 야외·미세먼지 안전 퀴즈로 자연 성을 정복해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-nature',
         isBoss: true,
       },
     ],
@@ -357,7 +369,8 @@ export const WORLDS = [
         title: '내 몸 탐험대',
         subtitle: '몸의 기관과 하는 일',
         description: '엑스레이 카메라로 심장·폐·위·뼈를 찾고 하는 일을 알아봐요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
       },
       {
         id: 'me-2',
@@ -365,7 +378,8 @@ export const WORLDS = [
         title: '마음 날씨 방송국',
         subtitle: '기쁨·슬픔·화남·걱정 알기',
         description: '표정을 보고 마음 날씨를 맞히고, 내 마음을 말로 표현해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
       },
       {
         id: 'me-3',
@@ -373,7 +387,8 @@ export const WORLDS = [
         title: '건강 습관 히어로',
         subtitle: '손 씻기 · 양치 · 골고루 먹기',
         description: '하루 일과 속 건강 습관을 골라 히어로 에너지를 가득 채워요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
       },
       {
         id: 'me-4',
@@ -381,7 +396,8 @@ export const WORLDS = [
         title: '쑥쑥 성장 앨범',
         subtitle: '아기부터 지금까지',
         description: '자라 온 모습을 순서대로 맞추고 앞으로 할 수 있는 일을 상상해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
       },
       {
         id: 'me-5',
@@ -389,7 +405,8 @@ export const WORLDS = [
         title: '내 몸 지킴이',
         subtitle: '싫어요! 말하기 · 괴롭힘 알기',
         description: '내 몸을 지키는 약속과 괴롭힘에 "싫어요!"라고 말하는 법을 연습해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
       },
       {
         id: 'me-6',
@@ -397,7 +414,8 @@ export const WORLDS = [
         title: '자랑스러운 나 보스 성',
         subtitle: '내가 잘하는 것 · 나의 꿈',
         description: '좋았던 경험과 잘하는 것을 모아 나만의 히어로 카드를 완성해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-me',
         isBoss: true,
       },
     ],
@@ -427,7 +445,8 @@ export const WORLDS = [
         title: '우리 마을 지도 만들기',
         subtitle: '마을 시설과 지도',
         description: '학교·병원·소방서·시장을 지도에 놓아 우리 마을을 완성해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
       },
       {
         id: 'town-2',
@@ -435,7 +454,8 @@ export const WORLDS = [
         title: '마을 직업 체험관',
         subtitle: '여러 가지 직업과 하는 일',
         description: '소방관·의사·제빵사·택배 기사가 되어 마을의 하루를 도와요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
       },
       {
         id: 'town-3',
@@ -443,7 +463,8 @@ export const WORLDS = [
         title: '마을 고민 해결단',
         subtitle: '마을에 필요한 것 찾기',
         description: '마을에 부족한 것을 찾아 쉼터·꽃길·놀이터로 더 좋은 마을을 만들어요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
       },
       {
         id: 'town-4',
@@ -451,7 +472,8 @@ export const WORLDS = [
         title: '신호등 안전 학교',
         subtitle: '신호등 · 횡단보도 · 차 조심',
         description: '신호를 지키고 좌우를 살피며 안전하게 길을 건너요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
       },
       {
         id: 'town-5',
@@ -459,7 +481,8 @@ export const WORLDS = [
         title: '마을 시설 안전 탐험',
         subtitle: '놀이터 · 도서관 · 엘리베이터',
         description: '마을 시설을 안전하게 쓰는 방법을 골라 친구들을 지켜요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
       },
       {
         id: 'town-6',
@@ -467,7 +490,8 @@ export const WORLDS = [
         title: '길 잃은 친구 구출 보스 성',
         subtitle: '멈추기 · 도움 요청하기',
         description: '길을 잃었을 때 할 일을 기억하고 친구를 집까지 데려다줘요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-town',
         isBoss: true,
       },
     ],
@@ -496,7 +520,8 @@ export const WORLDS = [
         title: '가고 싶은 나라 여행',
         subtitle: '지구본과 국기',
         description: '지구본을 돌려 나라를 찾고 여권에 국기 도장을 모아요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
       },
       {
         id: 'world-2',
@@ -504,7 +529,8 @@ export const WORLDS = [
         title: '세계 인사 대회',
         subtitle: '여러 나라의 인사말',
         description: '"헬로!", "니하오!", "봉주르!" 세계 친구들과 인사를 나눠요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
       },
       {
         id: 'world-3',
@@ -512,7 +538,8 @@ export const WORLDS = [
         title: '세계 음식 요리사',
         subtitle: '나라별 음식과 옷',
         description: '피자·스시·쌀국수… 나라에 맞는 음식과 옷을 골라 축제를 준비해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
       },
       {
         id: 'world-4',
@@ -520,7 +547,8 @@ export const WORLDS = [
         title: '세계 자연 탐험',
         subtitle: '사막 · 정글 · 극지',
         description: '사막·정글·남극의 날씨와 그곳에 사는 동물을 비교해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
       },
       {
         id: 'world-5',
@@ -528,7 +556,8 @@ export const WORLDS = [
         title: '세계 보물 건축가',
         subtitle: '피라미드 · 만리장성 · 에펠탑',
         description: '세계의 유명한 건축물을 찾아 퍼즐로 다시 지어요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
       },
       {
         id: 'world-6',
@@ -536,7 +565,8 @@ export const WORLDS = [
         title: '지구 지킴이 보스 성',
         subtitle: '감염병 · 자연재해 안전',
         description: '손 씻기와 재난 대피 방법으로 지구 친구들을 지켜요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-world',
         isBoss: true,
       },
     ],
@@ -565,7 +595,8 @@ export const WORLDS = [
         title: '고조선과 단군 마을',
         subtitle: '우리나라 첫 나라 이야기',
         description: '단군 할아버지와 홍익인간 이야기를 만나 보아요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
       },
       {
         id: 'kr-2',
@@ -573,7 +604,8 @@ export const WORLDS = [
         title: '삼국 시대 영웅들',
         subtitle: '고구려 · 백제 · 신라',
         description: '주몽, 근초고왕, 화랑과 함께 삼국을 여행해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
       },
       {
         id: 'kr-3',
@@ -581,7 +613,8 @@ export const WORLDS = [
         title: '고려의 빛나는 보물',
         subtitle: '고려청자와 팔만대장경',
         description: '비취빛 청자와 세계 최초 금속활자를 찾아요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
       },
       {
         id: 'kr-4',
@@ -589,7 +622,8 @@ export const WORLDS = [
         title: '세종대왕 한글 연구소',
         subtitle: '훈민정음과 측우기',
         description: '백성을 사랑한 세종대왕의 발명품을 체험해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
       },
       {
         id: 'kr-5',
@@ -597,7 +631,8 @@ export const WORLDS = [
         title: '이순신과 거북선 출동',
         subtitle: '한산도 대첩 영웅',
         description: '멋진 거북선 진형을 짜서 바다를 지켜내요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
       },
       {
         id: 'kr-6',
@@ -605,7 +640,8 @@ export const WORLDS = [
         title: '대한민국 보스 성',
         subtitle: '근대사·태극기 타임머신',
         description: '독립운동가와 대한민국의 발전 역사를 정리해요!',
-        playable: false,
+        playable: true,
+        gameId: 'quest-history',
         isBoss: true,
       },
     ],
@@ -627,6 +663,8 @@ export const MAP_PAGE_SIZE = 6;
  */
 export function isStageUnlocked(world, idx, clearedStages) {
   if (idx <= 0) return true;
+  // A stage that was already cleared always stays open.
+  if (clearedStages[world.stages[idx].id]) return true;
   const prev = world.stages[idx - 1];
   if (clearedStages[prev.id]) return true;
   return !prev.playable && isStageUnlocked(world, idx - 1, clearedStages);

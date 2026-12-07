@@ -100,7 +100,7 @@ function VisualBlockPile({ count, unit }) {
   );
 }
 
-export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced }) {
+export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced, nextLabel }) {
   const shopLevel = useAcademyStore((s) => s.shopLevel);
   const feverActive = useAcademyStore((s) => s.feverActive);
   const markTutorialSeen = useAcademyStore((s) => s.markTutorialSeen);
@@ -796,7 +796,7 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
                     className="mario-btn w-full min-h-[56px] rounded-2xl bg-[#E52521] text-white font-black text-base flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Flame className="w-5 h-5 text-[#FBD000] fill-[#FBD000]" />
-                    <span className="font-game text-lg">심화 1-3 (세로셈 마스터) 도전!</span>
+                    <span className="font-game text-lg">다음 {nextLabel || '스테이지'} 도전!</span>
                   </button>
                 )}
 

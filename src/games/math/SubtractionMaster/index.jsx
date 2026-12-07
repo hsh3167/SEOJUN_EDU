@@ -43,7 +43,7 @@ const MODES = [
 const ROUND_TOTAL = 5;
 const MAX_HEARTS = 5;
 
-export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCollection }) {
+export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCollection, nextLabel }) {
   const feverActive = useAcademyStore((s) => s.feverActive);
   const addReward = useAcademyStore((s) => s.addReward);
   const resetCombo = useAcademyStore((s) => s.resetCombo);
@@ -606,7 +606,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
                     className="mario-btn flex-1 min-h-[56px] rounded-2xl bg-[#22B14C] text-white font-black flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4 text-[#FBD000]" />
-                    <span className="font-game text-base">1-6 우주선! ▶</span>
+                    <span className="font-game text-base">{nextLabel || '다음 스테이지'} ▶</span>
                   </button>
                 )}
                 <button
