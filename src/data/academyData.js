@@ -50,7 +50,7 @@ export const CHARACTERS = [
     isVip: false,
     accentColor: '#38bdf8',
     assetBase: 'characters/minhyuk',
-    description: '선글라스 너머로 날카롭게 블록 개수를 확인하는 단골 아저씨',
+    description: '멋있는 척 대장! 흘러내린 선글라스로 블록을 째려보는 단골 아저씨',
   },
   {
     id: 'seoyeon',
@@ -60,7 +60,7 @@ export const CHARACTERS = [
     isVip: false,
     accentColor: '#fb7185',
     assetBase: 'characters/seoyeon',
-    description: '트렌치코트가 잘 어울리는 세련된 스타일의 에너지 넘치는 이모',
+    description: '바닥까지 끌리는 엄청 긴 쇼핑 목록을 들고 윙크하는 멋쟁이 이모',
   },
   {
     id: 'jiho',
@@ -70,7 +70,7 @@ export const CHARACTERS = [
     isVip: false,
     accentColor: '#34d399',
     assetBase: 'characters/jiho',
-    description: '거꾸로 쓴 모자와 반짝이는 눈빛! 블록 만들기를 좋아하는 2학년 친구',
+    description: '앞니 빠진 개구쟁이! 손가락 하나로 비틀비틀 블록 탑을 세우는 2학년 친구',
   },
   {
     id: 'shiba',
@@ -80,7 +80,7 @@ export const CHARACTERS = [
     isVip: false,
     accentColor: '#fbbf24',
     assetBase: 'characters/shiba',
-    description: '골드 체인을 걸친 늠름한 힙합 시바! 묵직한 주문을 즐겨요',
+    description: '뼈다귀 금목걸이에 혀를 쏙 내민 힙합 시바! 묵직한 주문을 즐겨요',
   },
   {
     id: 'spider',
@@ -90,7 +90,7 @@ export const CHARACTERS = [
     isVip: true,
     accentColor: '#f43f5e',
     assetBase: 'characters/spider',
-    description: '네온 사이버 샵 단골 VIP. 빠르고 정확한 계산을 좋아합니다',
+    description: '거미줄에 거꾸로 매달려 아이스크림 먹는 VIP 요원',
   },
   {
     id: 'darkknight',
@@ -100,7 +100,7 @@ export const CHARACTERS = [
     isVip: true,
     accentColor: '#818cf8',
     assetBase: 'characters/darkknight',
-    description: '밤의 도시를 지키는 카리스마 히어로. 어려운 주문도 척척!',
+    description: '망토가 너무 길어 바닥에 질질! 허리띠에 주스를 숨긴 진지한 히어로',
   },
   {
     id: 'solar',
@@ -110,7 +110,7 @@ export const CHARACTERS = [
     isVip: true,
     accentColor: '#facc15',
     assetBase: 'characters/solar',
-    description: '우주 사령부 최고의 전설 히어로. 보너스 보상도 최고예요!',
+    description: '이가 반짝! 알통 자랑이 취미인 전설 히어로. 보너스 보상도 최고예요!',
   },
 ];
 
