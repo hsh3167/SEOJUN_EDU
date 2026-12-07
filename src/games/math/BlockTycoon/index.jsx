@@ -37,6 +37,7 @@ import {
   getPlaceGoalText,
   getRequiredAction,
 } from './mathEngine';
+import { stageCode } from '../../../data/academyData';
 
 const DIFFICULTIES = [
   { id: 'easy', label: '쉬움', desc: '받아내림 1회' },
@@ -777,7 +778,7 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#22B14C] text-white px-3 py-0.5 text-xs font-black mb-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  STAGE 1-1 클리어!
+                  STAGE {stageCode('math-1')} 클리어!
                 </div>
                 <h2 className="font-game text-3xl text-slate-950">오늘 장사 대성공!!</h2>
                 <p className="text-sm font-bold text-slate-600 mt-1">

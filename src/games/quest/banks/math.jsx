@@ -1,5 +1,6 @@
 import QuestGame from '../QuestGame';
-import { choice, choiceInOrder, fromPool, josa, num, order, pickOne, rand, sample, shuffle, sort } from '../q';
+import { build, choice, choiceInOrder, clock, fromPool, graph, josa, num, order, pickOne, rand, sample, shuffle, sort } from '../q';
+import AnalogClock from '../../math/TrainStation/AnalogClock';
 import {
   BigShape,
   Blocks,
@@ -16,6 +17,7 @@ import {
   ShapeScene,
   Tangram,
   TallyTable,
+  Vertical,
   VoteBoard,
   makeShapeScene,
 } from '../visuals';
@@ -783,11 +785,673 @@ const stairs = () =>
     explain: '1 + 2 + 3 + 4 = 10개예요.',
   });
 
+/* =================== 1학기 1단원 · 세 자리 수 (기본) =================== */
+
+const threeDigit = () => rand(1, 9) * 100 + rand(0, 9) * 10 + rand(0, 9);
+
+const buildThree = () => {
+  const n = threeDigit();
+  return build(`블록 공장 주문! ${n}을(를) 블록으로 만들어요.`, n, {
+    hint: `백의 자리 ${Math.floor(n / 100)}, 십의 자리 ${Math.floor(n / 10) % 10}, 일의 자리 ${n % 10}이에요.`,
+    explain: `100이 ${Math.floor(n / 100)}개, 10이 ${Math.floor(n / 10) % 10}개, 1이 ${n % 10}개면 ${n}이에요.`,
+  });
+};
+
+const hundredFact = () =>
+  pickOne([
+    () => num('10이 10개이면 얼마일까요?', 100, { visual: <Blocks t={10} />, explain: '10이 10개이면 100(백)이에요.' }),
+    () => num('99보다 1 큰 수는 얼마일까요?', 100, { explain: '99 다음 수는 100(백)이에요.' }),
+    () => num('100은 90보다 얼마 더 큰 수일까요?', 10, { explain: '90에서 10을 더하면 100이에요.' }),
+  ])();
+
+const manyHundreds = () => {
+  const n = rand(2, 9);
+  return num(`100이 ${n}개이면 얼마일까요?`, n * 100, {
+    visual: <Blocks h={n} />,
+    explain: `100이 ${n}개이면 ${n}00, ${DIGIT[n]}백이에요.`,
+  });
+};
+
+const blocksThree = () => {
+  const h = rand(1, 6);
+  const t = rand(0, 6);
+  const o = rand(0, 8);
+  const v = h * 100 + t * 10 + o;
+  return num('블록이 나타내는 수는 얼마일까요?', v, {
+    visual: <Blocks h={h} t={t} o={o} />,
+    hint: '파란 판은 100, 초록 막대는 10, 노란 칸은 1이에요.',
+    explain: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개면 ${v}예요.`,
+  });
+};
+
+const placeThree = () => {
+  const digits = sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 3);
+  const n = Number(digits.join(''));
+  const p = rand(0, 2);
+  const d = digits[p];
+  const val = d * 10 ** (2 - p);
+  return choiceInOrder(`${n}에서 숫자 ${d}는 얼마를 나타낼까요?`, [d * 100, d * 10, d].map(String), String(val), {
+    hint: '왼쪽부터 백의 자리, 십의 자리, 일의 자리예요.',
+    explain: `${d}는 ${['백', '십', '일'][p]}의 자리 숫자라서 ${val}을 나타내요.`,
+  });
+};
+
+const readThree = () => {
+  const a = rand(2, 9);
+  const b = rand(1, 9);
+  const c = rand(1, 9);
+  const forms = shuffle([a * 100 + b * 10 + c, a * 100 + c, a * 100 + b * 10, a * 100 + c * 10 + b]).filter(
+    (v, i, arr) => arr.indexOf(v) === i,
+  );
+  const n = forms[0];
+  return choice(`${n}을(를) 바르게 읽은 것은?`, toKorean(n), forms.slice(1).map(toKorean), {
+    hint: '0이 있는 자리는 읽지 않아요.',
+    explain: `${n}은(는) ${josa(toKorean(n), '이라고/라고')} 읽어요.`,
+  });
+};
+
+const writeThree = () => {
+  const n = rand(1, 9) * 100 + pickOne([0, rand(1, 9)]) * 10 + rand(0, 9);
+  return num(`"${toKorean(n)}"을(를) 수로 쓰면?`, n, { hint: '읽지 않은 자리에는 0을 써요.', explain: `${toKorean(n)} = ${n}` });
+};
+
+const expandThree = () => {
+  const h = rand(1, 9);
+  const t = rand(1, 9);
+  const o = rand(1, 9);
+  const n = h * 100 + t * 10 + o;
+  return num(`${n} = ${h * 100} + □ + ${o}\n□에 알맞은 수는?`, t * 10, {
+    hint: `${t}는 십의 자리 숫자예요.`,
+    explain: `${n} = ${h * 100} + ${t * 10} + ${o}예요.`,
+  });
+};
+
+/* ---------- 뛰어 세기 · 크기 비교 ---------- */
+
+const skipThree = () => {
+  const step = pickOne([100, 10, 1]);
+  const back = Math.random() < 0.3;
+  const start = back ? rand(5, 9) * 100 + rand(5, 9) * 10 + rand(5, 9) : rand(1, 5) * 100 + rand(0, 4) * 10 + rand(0, 5);
+  const d = back ? -step : step;
+  const seq = [0, 1, 2, 3].map((k) => start + k * d);
+  return num(`${step}씩 ${back ? '거꾸로 ' : ''}뛰어 세었어요. ? 에 알맞은 수는?`, start + 4 * d, {
+    visual: <PatternRow items={seq} />,
+    hint: `${step === 100 ? '백' : step === 10 ? '십' : '일'}의 자리 숫자가 1씩 ${back ? '작아져요' : '커져요'}.`,
+    explain: `${seq[3]} 다음은 ${start + 4 * d}이에요.`,
+  });
+};
+
+const compareThree = () => {
+  const a = threeDigit();
+  let b = a + pickOne([100, 10, 1, -100, -10, -1]) * rand(1, 3);
+  if (b < 100 || b > 999) b = a + 10 <= 999 ? a + 10 : a - 10;
+  const big = Math.max(a, b);
+  return choice('더 큰 수를 골라요!', String(big), [String(Math.min(a, b))], {
+    hint: '백의 자리부터 비교해요. 같으면 십의 자리, 그다음 일의 자리!',
+    explain: `${big}이(가) 더 커요.`,
+  });
+};
+
+const orderThree = () => {
+  const base = rand(2, 8) * 100;
+  const nums = [...new Set([base + rand(10, 99), base + rand(10, 99), base + 100 + rand(0, 99), base - 100 + rand(0, 99)])].slice(0, 3);
+  while (nums.length < 3) nums.push(nums[nums.length - 1] + 7);
+  const sorted = [...nums].sort((x, y) => x - y);
+  return order('작은 수부터 차례로 눌러요!', sorted.map(String), {
+    hint: '백의 자리 숫자부터 비교해 봐요.',
+    explain: `${sorted.join(' < ')} 순서예요.`,
+  });
+};
+
+const compareSide = () => {
+  const a = threeDigit();
+  let b = Math.floor(a / 10) * 10 + ((a % 10) + rand(1, 8)) % 10;
+  if (b === a) b = a === 999 ? 998 : a + 1;
+  const ans = a > b ? '◀ 왼쪽 수가 커요' : '오른쪽 수가 커요 ▶';
+  return choiceInOrder(`${a}  ○  ${b}\n어느 쪽이 더 클까요?`, ['◀ 왼쪽 수가 커요', '오른쪽 수가 커요 ▶'], ans, {
+    hint: '백의 자리와 십의 자리가 같아요. 일의 자리를 비교해요!',
+    explain: `${Math.max(a, b)}이(가) 더 커요.`,
+  });
+};
+
+const between = () => {
+  const n = rand(1, 8) * 100 + rand(1, 8) * 10 + rand(1, 8);
+  return num(`${n - 1}과(와) ${n + 1} 사이에 있는 수는?`, n, { explain: `${n - 1}, ${n}, ${n + 1}! 가운데 수는 ${n}이에요.` });
+};
+
+/* =================== 1학기 2단원 · 쌓기나무 =================== */
+
+const STACK_SHAPES = [
+  { h: [1, 1, 1], say: '1층에 3개가 옆으로 나란히 있어요.' },
+  { h: [1, 2, 1], say: '1층에 3개가 나란히 있고, 가운데 쌓기나무 위에 1개가 있어요.' },
+  { h: [2, 1, 1], say: '1층에 3개가 나란히 있고, 왼쪽 쌓기나무 위에 1개가 있어요.' },
+  { h: [1, 1, 2], say: '1층에 3개가 나란히 있고, 오른쪽 쌓기나무 위에 1개가 있어요.' },
+  { h: [3, 1], say: '1층에 2개가 있고, 왼쪽 쌓기나무 위로 2개를 더 쌓았어요.' },
+  { h: [1, 3], say: '1층에 2개가 있고, 오른쪽 쌓기나무 위로 2개를 더 쌓았어요.' },
+  { h: [2, 2], say: '1층에 2개, 2층에 2개가 똑같이 쌓여 있어요.' },
+  { h: [1, 2, 3], say: '왼쪽부터 1개, 2개, 3개로 계단처럼 쌓았어요.' },
+];
+const stackKey = (s) => s.h.join('-');
+
+const stackPick = () => {
+  const [target, ...others] = sample(STACK_SHAPES, 3);
+  return choice(
+    `설명대로 쌓은 모양을 골라요!\n"${target.say}"`,
+    { label: '', visual: <CubeStack small heights={target.h} /> },
+    others.map((o) => ({ label: '', visual: <CubeStack small heights={o.h} /> })),
+    { cols: 3, hint: '1층에 몇 개, 2층은 어느 쪽 위에 있는지 차례로 봐요.', explain: target.say },
+  );
+};
+
+const stackDescribe = () => {
+  const [target, ...others] = sample(STACK_SHAPES, 3);
+  return choice('이 모양을 바르게 설명한 것은?', target.say, others.map((o) => o.say), {
+    visual: <CubeStack heights={target.h} />,
+    cols: 1,
+    explain: target.say,
+  });
+};
+
+const stackFloor = () => {
+  const s = pickOne(STACK_SHAPES.filter((x) => Math.max(...x.h) >= 2));
+  const second = s.h.filter((v) => v >= 2).length;
+  return Math.random() < 0.5
+    ? num('1층에 놓인 쌓기나무는 몇 개일까요?', s.h.length, { unit: '개', visual: <CubeStack heights={s.h} />, explain: `1층에는 ${s.h.length}개가 있어요.` })
+    : num('2층에 놓인 쌓기나무는 몇 개일까요?', second, { unit: '개', visual: <CubeStack heights={s.h} />, explain: `2층에는 ${second}개가 있어요.` });
+};
+
+const stackTotal = () => {
+  const s = pickOne(STACK_SHAPES);
+  const total = s.h.reduce((a, b) => a + b, 0);
+  return num('똑같이 쌓으려면 쌓기나무가 몇 개 필요할까요?', total, {
+    unit: '개',
+    visual: <CubeStack heights={s.h} />,
+    hint: '1층부터 층마다 세어서 더해요.',
+    explain: `모두 ${total}개가 필요해요.`,
+  });
+};
+
+const stackSame = () => {
+  const s = pickOne(STACK_SHAPES);
+  return choice('왼쪽 모양과 똑같이 쌓은 것은?', { label: '', visual: <CubeStack small heights={s.h} /> }, sample(STACK_SHAPES.filter((x) => stackKey(x) !== stackKey(s)), 2).map((o) => ({ label: '', visual: <CubeStack small heights={o.h} /> })), {
+    visual: <CubeStack heights={s.h} />,
+    cols: 1,
+    explain: '층마다 개수와 위치가 같아야 똑같은 모양이에요.',
+  });
+};
+
+const positionWords = () =>
+  choice('쌓기나무 모양을 설명할 때 쓰는 말이 아닌 것은?', '맛있는', ['왼쪽', '위', '앞'], {
+    explain: '위, 아래, 앞, 뒤, 왼쪽, 오른쪽 같은 위치를 나타내는 말로 설명해요.',
+  });
+
+/* =================== 1학기 3단원 · 덧셈 (받아올림) =================== */
+
+const carryPair = () => {
+  for (;;) {
+    const a = rand(14, 68);
+    const b = rand(7, 99 - a);
+    if ((a % 10) + (b % 10) >= 10 && a + b <= 99) return [a, b];
+  }
+};
+
+const addVertical = () => {
+  const [a, b] = carryPair();
+  return num('세로셈으로 계산해요!', a + b, {
+    visual: <Vertical a={a} b={b} op="+" />,
+    hint: `일의 자리 ${a % 10} + ${b % 10} = ${(a % 10) + (b % 10)}! 10은 십의 자리로 받아올려요.`,
+    explain: `${a} + ${b} = ${a + b}`,
+  });
+};
+
+const addOneDigit = () => {
+  const a = rand(2, 8) * 10 + rand(5, 9);
+  const b = rand(10 - (a % 10), 9);
+  return num(`${a} + ${b} = ?`, a + b, {
+    hint: `${b}를 둘로 나누어 ${a}을(를) 먼저 ${Math.ceil(a / 10) * 10}으로 만들어 봐요.`,
+    explain: `${a} + ${b} = ${a + b}`,
+  });
+};
+
+const addBuild = () => {
+  const [a, b] = carryPair();
+  return build(`${a} + ${b}의 답을 블록으로 만들어요!`, a + b, {
+    places: ['t', 'o'],
+    hint: '일의 블록이 10개가 넘으면 10 막대 1개로 바꿔요.',
+    explain: `${a} + ${b} = ${a + b}`,
+  });
+};
+
+const carryWhy = () =>
+  choice('27 + 15에서 일의 자리 7 + 5 = 12예요. 12의 10은 어떻게 할까요?', '십의 자리로 받아올려요', ['버려요', '일의 자리에 12라고 써요'], {
+    visual: <Vertical a={27} b={15} op="+" />,
+    explain: '10은 십의 자리로 받아올려 1이라고 작게 쓰고, 일의 자리에는 2를 써요.',
+  });
+
+const addSmart = () =>
+  choice('29 + 15를 쉽게 계산하는 방법은?', '29를 30으로 보고 30 + 15 = 45, 45 - 1', ['29와 15를 그냥 붙여 2915', '15를 50으로 바꿔 더해요'], {
+    explain: '29는 30보다 1 작아요. 30 + 15 = 45에서 1을 빼면 44!',
+  });
+
+const addWord = () => {
+  const [a, b] = carryPair();
+  return pickOne([
+    () => num(`서준이는 구슬 ${a}개, 동생은 ${b}개를 가지고 있어요. 모두 몇 개일까요?`, a + b, { unit: '개', explain: `${a} + ${b} = ${a + b}개` }),
+    () => num(`버스에 ${a}명이 타고 있었는데 ${b}명이 더 탔어요. 모두 몇 명일까요?`, a + b, { unit: '명', explain: `${a} + ${b} = ${a + b}명` }),
+  ])();
+};
+
+/* =================== 1학기 3단원 · 뺄셈 · 관계 · □ · 세 수 =================== */
+
+const borrowPair = () => {
+  for (;;) {
+    const a = rand(31, 95);
+    const b = rand(12, a - 8);
+    if (a % 10 < b % 10 && b >= 10) return [a, b];
+  }
+};
+
+const subVertical = () => {
+  const [a, b] = borrowPair();
+  return num('세로셈으로 계산해요!', a - b, {
+    visual: <Vertical a={a} b={b} op="-" />,
+    hint: `일의 자리 ${a % 10}에서 ${b % 10}을(를) 뺄 수 없어요. 십의 자리에서 10을 받아내려요.`,
+    explain: `${a} - ${b} = ${a - b}`,
+  });
+};
+
+const subOneDigit = () => {
+  const a = rand(3, 9) * 10 + rand(0, 4);
+  const b = rand((a % 10) + 1, 9);
+  return num(`${a} - ${b} = ?`, a - b, { hint: '십의 자리에서 10을 받아내려 계산해요.', explain: `${a} - ${b} = ${a - b}` });
+};
+
+const relation = () => {
+  const [a, b] = carryPair();
+  const s = a + b;
+  return choice(`${a} + ${b} = ${s}를 뺄셈식으로 바르게 나타낸 것은?`, `${s} - ${b} = ${a}`, [`${a} - ${b} = ${s}`, `${b} - ${s} = ${a}`], {
+    hint: '가장 큰 수(전체)에서 한 부분을 빼면 다른 부분이 나와요.',
+    explain: `${s} - ${b} = ${a}, ${s} - ${a} = ${b}로 나타낼 수 있어요.`,
+  });
+};
+
+const boxFind = () => {
+  const [a, b] = carryPair();
+  const s = a + b;
+  return pickOne([
+    () => num(`□ + ${b} = ${s}\n□에 알맞은 수는?`, a, { hint: `□는 ${s} - ${b}로 구할 수 있어요.`, explain: `${s} - ${b} = ${a}` }),
+    () => num(`${a} + □ = ${s}\n□에 알맞은 수는?`, b, { hint: `□는 ${s} - ${a}로 구할 수 있어요.`, explain: `${s} - ${a} = ${b}` }),
+    () => num(`□ - ${b} = ${a}\n□에 알맞은 수는?`, s, { hint: `□는 ${a} + ${b}로 구할 수 있어요.`, explain: `${a} + ${b} = ${s}` }),
+    () => num(`${s} - □ = ${a}\n□에 알맞은 수는?`, b, { hint: `□는 ${s} - ${a}로 구할 수 있어요.`, explain: `${s} - ${a} = ${b}` }),
+  ])();
+};
+
+const threeNums = () => {
+  const a = rand(15, 45);
+  const b = rand(11, 30);
+  const c = rand(5, Math.min(25, a + b - 1));
+  return Math.random() < 0.5
+    ? num(`${a} + ${b} - ${c} = ?`, a + b - c, { hint: '앞에서부터 차례로 계산해요.', explain: `${a} + ${b} = ${a + b}, ${a + b} - ${c} = ${a + b - c}` })
+    : num(`${a + b} - ${b} + ${c} = ?`, a + c, { hint: '앞에서부터 차례로 계산해요.', explain: `${a + b} - ${b} = ${a}, ${a} + ${c} = ${a + c}` });
+};
+
+const subWord = () => {
+  const [a, b] = borrowPair();
+  return pickOne([
+    () => num(`사탕 ${a}개 중에서 ${b}개를 친구들에게 나누어 주었어요. 남은 사탕은?`, a - b, { unit: '개', explain: `${a} - ${b} = ${a - b}개` }),
+    () => num(`줄넘기를 서준이는 ${a}번, 민혁이는 ${b}번 했어요. 서준이가 몇 번 더 했을까요?`, a - b, { unit: '번', explain: `${a} - ${b} = ${a - b}번` }),
+  ])();
+};
+
+/* =================== 1학기 6단원 · 곱셈 (처음 배우기) =================== */
+
+const CANDY = ['🍬', '🍭', '🍩', '🍓', '🐟', '⭐'];
+
+const howManyGroups = () => {
+  const per = pickOne([2, 3, 4, 5]);
+  const g = rand(2, 5);
+  return num(`${per}개씩 묶으면 몇 묶음일까요?`, g, {
+    unit: '묶음',
+    visual: <Groups groups={g} per={per} emoji={pickOne(CANDY)} />,
+    explain: `${per * g}개는 ${per}개씩 ${g}묶음이에요.`,
+  });
+};
+
+const groupsName = () => {
+  const per = rand(2, 5);
+  let g = rand(2, 5);
+  if (g === per) g = per === 5 ? 4 : per + 1;
+  return choice('그림은 몇씩 몇 묶음일까요?', `${per}씩 ${g}묶음`, [`${g}씩 ${per}묶음`, `${per}씩 ${g + 1}묶음`, `${per + 1}씩 ${g}묶음`], {
+    visual: <Groups groups={g} per={per} emoji={pickOne(CANDY)} />,
+    explain: `한 묶음에 ${per}개씩, ${g}묶음이에요.`,
+  });
+};
+
+const timesOf = () => {
+  const per = rand(2, 6);
+  const g = rand(2, 5);
+  return num(`${per}씩 ${g}묶음은 ${per}의 몇 배일까요?`, g, {
+    unit: '배',
+    visual: <Groups groups={g} per={per} emoji={pickOne(CANDY)} />,
+    explain: `${per}씩 ${g}묶음은 ${per}의 ${g}배예요.`,
+  });
+};
+
+const writeTimes = () => {
+  const a = rand(2, 6);
+  const b = rand(2, 5);
+  return choice(`${a}의 ${b}배를 곱셈식으로 바르게 나타낸 것은?`, `${a} × ${b} = ${a * b}`, [`${a} + ${b} = ${a + b}`, `${a} × ${b} = ${a + b}`, `${a} × ${b + 1} = ${a * (b + 1)}`].filter((x) => x !== `${a} × ${b} = ${a * b}`), {
+    explain: `${a}의 ${b}배는 ${a} × ${b} = ${a * b}이라고 쓰고 "${a} 곱하기 ${b}는 ${a * b}"라고 읽어요.`,
+  });
+};
+
+const addToTimes = () => {
+  const a = rand(2, 6);
+  const b = rand(3, 5);
+  const plus = Array(b).fill(a).join(' + ');
+  return choice(`${plus}\n이 덧셈식을 곱셈식으로 나타내면?`, `${a} × ${b}`, [`${b} × ${b}`, `${a} × ${a}`, `${a} + ${b}`].filter((x) => x !== `${a} × ${b}`), {
+    hint: `${a}을(를) 몇 번 더했는지 세어 봐요.`,
+    explain: `${a}을(를) ${b}번 더했으니 ${a} × ${b} = ${a * b}예요.`,
+  });
+};
+
+const skipBy = () => {
+  const step = pickOne([2, 3, 5, 10]);
+  const seq = [1, 2, 3, 4].map((k) => k * step);
+  return num(`${step}씩 뛰어 세어요. ? 에 알맞은 수는?`, 5 * step, {
+    visual: <PatternRow items={seq} />,
+    explain: `${step}씩 5번 뛰면 ${5 * step}, 그래서 ${step} × 5 = ${5 * step}이에요.`,
+  });
+};
+
+const groupTotal = () => {
+  const per = rand(2, 5);
+  const g = rand(2, 5);
+  return num(`${per}개씩 ${g}묶음은 모두 몇 개일까요?`, per * g, {
+    unit: '개',
+    visual: <Groups groups={g} per={per} emoji={pickOne(CANDY)} />,
+    hint: `${per}씩 ${g}번 뛰어 세어 봐요.`,
+    explain: `${per} × ${g} = ${per * g}개`,
+  });
+};
+
+const timesCompare = () => {
+  const unit = rand(2, 4);
+  const k = rand(2, 4);
+  return num(`파란 막대는 ${unit}cm, 빨간 막대는 ${unit * k}cm예요. 빨간 막대는 파란 막대의 몇 배?`, k, {
+    unit: '배',
+    visual: (
+      <div className="flex flex-col gap-2 items-start">
+        <div className="h-7 rounded-lg border-[3px] border-slate-900 bg-sky-400" style={{ width: unit * 22 }} />
+        <div className="flex">
+          {Array.from({ length: k }, (_, i) => (
+            <div key={i} className="h-7 rounded-lg border-[3px] border-slate-900 bg-rose-400" style={{ width: unit * 22 }} />
+          ))}
+        </div>
+      </div>
+    ),
+    explain: `${unit}cm를 ${k}번 이으면 ${unit * k}cm! ${k}배예요.`,
+  });
+};
+
+/* =================== 2학기 4단원 · 시각과 시간 =================== */
+
+const setClock = (step) => () => {
+  const h = rand(1, 12);
+  const m = step === 5 ? rand(0, 11) * 5 : rand(1, 59);
+  const t = m === 0 ? `${h}시` : `${h}시 ${m}분`;
+  const next = h === 12 ? 1 : h + 1;
+  return clock(`시계탑을 ${josa(t, '으로/로')} 맞춰 주세요!`, h, m, {
+    hint: '긴바늘은 분을, 짧은바늘은 시를 가리켜요. 숫자 1칸은 5분이에요.',
+    explain: m === 0 ? `긴바늘은 12, 짧은바늘은 ${h}을(를) 가리켜요.` : `긴바늘은 ${m}분을 가리키고, 짧은바늘은 ${josa(String(h), '과/와')} ${next} 사이에 있어요.`,
+  });
+};
+
+const readClock = () => {
+  const h = rand(1, 12);
+  const m = rand(1, 11) * 5 + pickOne([0, 0, rand(1, 4)]);
+  const fmt = (hh, mm) => `${hh}시 ${mm}분`;
+  const wrongs = [fmt(h, (m + 5) % 60 || 5), fmt(h === 12 ? 1 : h + 1, m), fmt(h, m >= 10 ? m - 5 : m + 10)].filter((x) => x !== fmt(h, m));
+  return choice('시계가 가리키는 시각은?', fmt(h, m), [...new Set(wrongs)].slice(0, 3), {
+    visual: <AnalogClock hour={h} minute={m} className="w-full h-auto max-h-[260px]" />,
+    hint: '긴바늘이 가리키는 숫자에 5를 곱하면 분이에요.',
+    explain: `짧은바늘은 ${h}, 긴바늘은 ${m}분을 가리켜요.`,
+  });
+};
+
+const minutesBefore = () => {
+  const h = rand(1, 11);
+  const m = rand(9, 11) * 5;
+  return num(`${h}시 ${m}분은 ${h + 1}시 몇 분 전일까요?`, 60 - m, {
+    unit: '분 전',
+    visual: <AnalogClock hour={h} minute={m} className="w-full h-auto max-h-[260px]" />,
+    hint: `긴바늘이 12까지 가려면 몇 분이 남았는지 세어 봐요.`,
+    explain: `${60 - m}분 더 가면 ${h + 1}시가 돼요. 그래서 ${h + 1}시 ${60 - m}분 전이에요.`,
+  });
+};
+
+const hourMinutes = () =>
+  pickOne([
+    () => num('1시간은 몇 분일까요?', 60, { unit: '분', explain: '긴바늘이 한 바퀴 돌면 60분 = 1시간이에요.' }),
+    () => {
+      const m = rand(1, 5) * 10;
+      return num(`1시간 ${m}분은 몇 분일까요?`, 60 + m, { unit: '분', explain: `60분 + ${m}분 = ${60 + m}분` });
+    },
+    () => {
+      const m = rand(1, 5) * 10;
+      return num(`${60 + m}분은 1시간 몇 분일까요?`, m, { unit: '분', explain: `${60 + m}분 = 60분 + ${m}분 = 1시간 ${m}분` });
+    },
+    () => num('긴바늘이 한 바퀴 돌면 짧은바늘은 숫자 몇 칸을 움직일까요?', 1, { unit: '칸', explain: '60분 동안 짧은바늘은 숫자 한 칸, 1시간을 움직여요.' }),
+  ])();
+
+const elapsed = () => {
+  const h = rand(1, 9);
+  const m1 = rand(0, 5) * 5;
+  const dur = rand(4, 11) * 5;
+  const total = h * 60 + m1 + dur;
+  const h2 = Math.floor(total / 60);
+  const m2 = total % 60;
+  return num(`${h}시 ${m1}분에 시작한 만들기가 ${h2}시 ${m2}분에 끝났어요. 몇 분 걸렸을까요?`, dur, {
+    unit: '분',
+    hint: '시계의 긴바늘이 몇 칸을 지나갔는지 5분씩 세어 봐요.',
+    explain: `${h}시 ${m1}분부터 ${h2}시 ${m2}분까지 ${dur}분 걸렸어요.`,
+  });
+};
+
+const elapsedHours = () => {
+  const h = rand(8, 10);
+  const d = rand(2, 4);
+  return num(`오전 ${h}시에 놀이공원에 들어가서 ${h + d > 12 ? `오후 ${h + d - 12}` : h + d === 12 ? '낮 12' : `오전 ${h + d}`}시에 나왔어요. 몇 시간 동안 있었을까요?`, d, {
+    unit: '시간',
+    explain: `${h}시부터 ${d}시간 뒤예요.`,
+  });
+};
+
+/* =================== 2학기 4단원 · 하루와 달력 =================== */
+
+const ampmSort = () =>
+  sort(
+    '서준이의 하루! 오전과 오후로 나누어 보세요.',
+    [
+      ['am', '🌅 오전 (밤 12시 ~ 낮 12시)'],
+      ['pm', '🌇 오후 (낮 12시 ~ 밤 12시)'],
+    ],
+    [
+      ['⏰ 7시 일어나기', 'am'],
+      ['🍚 7시 30분 아침밥', 'am'],
+      ['🏫 9시 1교시', 'am'],
+      ['🍱 낮 12시 30분 점심', 'pm'],
+      ['⚽ 4시 축구', 'pm'],
+      ['🌙 9시 잠자기', 'pm'],
+    ],
+    { explain: '낮 12시 전은 오전, 낮 12시부터 밤 12시까지는 오후예요.' },
+  );
+
+const dayFacts = () =>
+  pickOne([
+    () => num('하루는 몇 시간일까요?', 24, { unit: '시간', explain: '오전 12시간 + 오후 12시간 = 하루 24시간이에요.' }),
+    () => num('오전은 몇 시간일까요?', 12, { unit: '시간', explain: '밤 12시부터 낮 12시까지 12시간이 오전이에요.' }),
+    () => num('짧은바늘은 하루에 시계를 몇 바퀴 돌까요?', 2, { unit: '바퀴', explain: '오전에 한 바퀴, 오후에 한 바퀴! 하루에 2바퀴 돌아요.' }),
+  ])();
+
+const weekYear = () =>
+  pickOne([
+    () => num('1주일은 며칠일까요?', 7, { unit: '일', explain: '일, 월, 화, 수, 목, 금, 토! 1주일은 7일이에요.' }),
+    () => {
+      const w = rand(2, 4);
+      return num(`${w}주일은 며칠일까요?`, 7 * w, { unit: '일', explain: `7 × ${w} = ${7 * w}일` });
+    },
+    () => num('1년은 몇 개월일까요?', 12, { unit: '개월', explain: '1월부터 12월까지, 1년은 12개월이에요.' }),
+    () => num('2주일과 3일은 며칠일까요?', 17, { unit: '일', explain: '14일 + 3일 = 17일' }),
+  ])();
+
+const monthDays = () =>
+  pickOne([
+    () => choice('7월은 며칠까지 있을까요?', '31일', ['30일', '28일'], { explain: '1, 3, 5, 7, 8, 10, 12월은 31일까지 있어요.' }),
+    () => choice('4월은 며칠까지 있을까요?', '30일', ['31일', '28일'], { explain: '4, 6, 9, 11월은 30일까지 있어요.' }),
+    () => choice('2월은 보통 며칠까지 있을까요?', '28일 (4년마다 29일)', ['31일', '30일'], { explain: '2월은 보통 28일, 4년에 한 번 29일까지 있어요.' }),
+    () => choice('주먹으로 날수를 세면, 튀어나온 뼈에 해당하는 달은?', '31일까지 있는 달', ['30일까지 있는 달', '28일까지 있는 달'], { explain: '주먹 뼈(볼록)는 31일, 들어간 곳은 30일(2월은 28일)이에요.' }),
+  ])();
+
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+const calendarDay = () => {
+  const start = rand(0, 6);
+  const d = rand(8, 28);
+  const wd = (start + d - 1) % 7;
+  return choice(`달력을 보고, 이달 ${d}일은 무슨 요일일까요?`, `${WEEK[wd]}요일`, sample(WEEK.filter((_, i) => i !== wd), 3).map((w) => `${w}요일`), {
+    visual: <Calendar startDay={start} days={30} marks={{ [d]: '🎈' }} />,
+    explain: `${d}일은 ${WEEK[wd]}요일이에요.`,
+  });
+};
+
+const calendarNth = () => {
+  const start = rand(0, 6);
+  const wd = rand(1, 5);
+  const first = ((wd - start + 7) % 7) + 1;
+  const nth = rand(2, 3);
+  const date = first + (nth - 1) * 7;
+  return num(`이달의 ${['', '첫째', '둘째', '셋째'][nth]} ${WEEK[wd]}요일은 며칠일까요?`, date, {
+    unit: '일',
+    visual: <Calendar startDay={start} days={30} />,
+    hint: `${WEEK[wd]}요일 줄을 위에서부터 세어 봐요.`,
+    explain: `${WEEK[wd]}요일은 ${first}일, ${first + 7}일, ${first + 14}일…이에요.`,
+  });
+};
+
+const nextWeekDate = () => {
+  const d = rand(1, 15);
+  const w = rand(1, 2);
+  return num(`오늘은 ${d}일 월요일이에요. ${w === 1 ? '다음 주' : '2주 뒤'} 월요일은 며칠일까요?`, d + 7 * w, {
+    unit: '일',
+    explain: `1주일은 7일이니 ${d} + ${7 * w} = ${d + 7 * w}일이에요.`,
+  });
+};
+
+const monthsOrder = () => {
+  const s = rand(1, 9);
+  return order('달의 순서대로 눌러요!', [s, s + 1, s + 2, s + 3].map((m) => `${m}월`), { explain: '1월부터 12월까지 차례로 이어져요.' });
+};
+
+/* =================== 2학기 5단원 · 그래프 그리기 =================== */
+
+const SURVEY = [
+  [['🍎 사과', '🍌 바나나', '🍇 포도', '🍓 딸기'], '좋아하는 과일'],
+  [['🐶 강아지', '🐱 고양이', '🐰 토끼', '🐹 햄스터'], '키우고 싶은 동물'],
+  [['⚽ 축구', '🏀 농구', '🏊 수영', '🚴 자전거'], '좋아하는 운동'],
+];
+
+const survey = (k = 4) => {
+  const [labels, topic] = pickOne(SURVEY);
+  const counts = sample([1, 2, 3, 4, 5, 6], k);
+  return { topic, rows: labels.slice(0, k).map((l, i) => [l, counts[i]]) };
+};
+
+const drawGraph = () => {
+  const { topic, rows } = survey(pickOne([3, 4]));
+  return graph(`표를 보고 ${topic} ○ 그래프를 그려요!`, rows, {
+    visual: <TallyTable rows={rows.map(([l, n]) => [l.split(' ')[0], n])} />,
+    hint: '아래 칸부터 수만큼 ○를 하나씩 그려요.',
+    explain: '표의 수만큼 아래에서부터 ○를 그렸어요!',
+  });
+};
+
+const tallyFromVotes = () => {
+  const { topic, rows } = survey(3);
+  const k = rand(0, 2);
+  return num(`${topic} 조사 결과를 표로 정리해요. ${josa(rows[k][0], '은/는')} 몇 명?`, rows[k][1], {
+    unit: '명',
+    visual: <VoteBoard votes={rows.map(([l, n]) => [l.split(' ')[0], n])} />,
+    hint: '같은 그림끼리 하나씩 세어요.',
+    explain: `${josa(rows[k][0].split(' ')[1], '은/는')} ${rows[k][1]}명이에요.`,
+  });
+};
+
+const surveySteps = () =>
+  order('조사해서 그래프로 나타내는 순서대로 눌러요!', ['❓ 무엇을 조사할지 정하기', '🙋 친구들에게 물어보기', '📋 표로 정리하기', '📊 그래프로 나타내기'], {
+    explain: '정하고 → 조사하고 → 표로 정리하고 → 그래프로 그려요.',
+  });
+
+const graphRule = () =>
+  choice('○ 그래프를 그릴 때 바른 방법은?', '아래 칸부터 빈칸 없이 하나씩 그려요', ['위 칸부터 아무 데나 그려요', '한 칸에 ○를 2개씩 그려요'], {
+    explain: '아래에서부터 한 칸에 하나씩 빈칸 없이 그려야 비교하기 쉬워요.',
+  });
+
+const graphMax = () =>
+  choice('그래프의 세로 칸은 몇 칸까지 있으면 될까요? (가장 많은 수: 6명)', '6칸 이상', ['3칸', '1칸'], {
+    explain: '가장 많은 수를 나타낼 수 있게 칸을 만들어야 해요.',
+  });
+
 /* =================== banks =================== */
 
 const STORY_INTRO = '틀려도 괜찮아요. 히어로는 다시 일어나니까!';
 
 export const MATH_BANKS = {
+  'math-13': {
+    hero: '🏭',
+    story: '백 블록 공장에 주문이 들어왔어요! 100·10·1 블록을 모아 세 자리 수를 만들고, 읽고 써 봐요.',
+    build: () => [buildThree(), ...fromPool([hundredFact, manyHundreds, blocksThree, placeThree, readThree, writeThree, expandThree, buildThree], 9)],
+  },
+  'math-14': {
+    hero: '🏁',
+    story: '뛰어 세기 레이스 출발! 1씩, 10씩, 100씩 뛰어 세고 더 큰 수를 골라 결승선까지 달려요.',
+    build: () => fromPool([skipThree, skipThree, compareThree, compareThree, orderThree, compareSide, between, skipThree, orderThree], 9, [skipThree]),
+  },
+  'math-15': {
+    hero: '🧱',
+    story: '쌓기나무 건축가가 되었어요! 설명을 잘 듣고 똑같이 쌓은 모양을 찾아요.',
+    build: () => fromPool([stackPick, stackDescribe, stackFloor, stackTotal, stackSame, positionWords, stackPick, stackFloor, stackTotal], 9, [stackPick]),
+  },
+  'math-16': {
+    hero: '➕',
+    story: '받아올림 덧셈 공장! 일의 자리가 10을 넘으면 10 막대로 바꾸어 십의 자리로 올려 보내요.',
+    build: () => fromPool([addVertical, addOneDigit, addBuild, carryWhy, addSmart, addWord, addVertical, addOneDigit, addWord], 9, [addBuild]),
+  },
+  'math-17': {
+    hero: '🔎',
+    story: '□ 탐정 사무소에 사건이 들어왔어요! 받아내림 뺄셈과 덧셈·뺄셈의 관계로 □ 속에 숨은 수를 찾아요.',
+    build: () => fromPool([subVertical, subOneDigit, relation, boxFind, boxFind, threeNums, subWord, subVertical, threeNums], 10, [subVertical]),
+  },
+  'math-18': {
+    hero: '🍭',
+    story: '묶어 세기 사탕 가게! 사탕을 2개씩, 5개씩 묶어 세고 "몇의 몇 배"를 곱셈식으로 써 봐요.',
+    build: () => fromPool([howManyGroups, groupsName, timesOf, writeTimes, addToTimes, skipBy, groupTotal, timesCompare, groupTotal], 10, [howManyGroups]),
+  },
+  'math-19': {
+    hero: '🕰️',
+    story: '시계탑이 고장 났어요! 바늘을 돌려 시각을 맞추고, 1시간 = 60분으로 걸린 시간을 구해요.',
+    build: () => [setClock(5)(), readClock(), setClock(5)(), ...fromPool([minutesBefore, hourMinutes, elapsed, readClock, setClock(1), hourMinutes, elapsed], 7)],
+  },
+  'math-20': {
+    hero: '📅',
+    story: '달력 탐험대! 하루를 오전과 오후로 나누고, 달력에서 날짜와 요일을 찾아요.',
+    build: () => fromPool([dayFacts, weekYear, monthDays, calendarDay, calendarNth, nextWeekDate, monthsOrder, weekYear, calendarDay], 10, [ampmSort]),
+  },
+  'math-21': {
+    hero: '🎨',
+    story: '○ 그래프 화가! 친구들의 대답을 표로 정리하고, 칸에 ○를 그려 직접 그래프를 완성해요.',
+    build: () => [surveySteps(), tallyFromVotes(), drawGraph(), graphRule(), drawGraph(), tallyFromVotes(), graphMax(), drawGraph()],
+  },
   'math-5': {
     hero: '📐',
     story: '도형 설계사가 되어 원, 삼각형, 사각형, 오각형, 육각형을 찾고 쌓기나무 성을 세어요!',
@@ -843,7 +1507,7 @@ export const MATH_BANKS = {
       fiveRule(),
       calendarRule(),
       stairs(),
-      ...shuffle([blocksRead, addSub, shapeCorners, rulerOffset, groupsTimes, timesFact, mToCm, tableMost])
+      ...shuffle([blocksRead, blocksThree, addVertical, subVertical, boxFind, stackTotal, shapeCorners, rulerOffset, groupsTimes, timesFact, mToCm, readClock, calendarDay, tableMost])
         .slice(0, 6)
         .map((f) => f()),
     ],

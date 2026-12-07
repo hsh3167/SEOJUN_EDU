@@ -87,6 +87,21 @@ export function free(prompt, options, extra = {}) {
   return { type: 'free', prompt, options: options.map((o) => ({ ...toOption(o), correct: true })), ...extra };
 }
 
+/** Make `target` from 1000 / 100 / 10 / 1 blocks. places: ['h','t','o'] or with 'th'. */
+export function build(prompt, target, extra = {}) {
+  return { type: 'build', prompt, target, places: target >= 1000 ? ['th', 'h', 't', 'o'] : ['h', 't', 'o'], maxTries: 3, ...extra };
+}
+
+/** Set the analog clock to hour:minute. */
+export function clock(prompt, hour, minute, extra = {}) {
+  return { type: 'clock', prompt, hour, minute, maxTries: 3, ...extra };
+}
+
+/** Draw a ○ graph for rows [['🕷️ 거미', 3], ...]. */
+export function graph(prompt, rows, extra = {}) {
+  return { type: 'graph', prompt, rows, max: Math.max(5, ...rows.map((r) => r[1])), maxTries: 3, ...extra };
+}
+
 /** Distinct wrong numbers near `answer` (never equal, never negative). */
 export function nearNumbers(answer, count = 3, spread = [1, 2, 10, -1, -2, -10]) {
   const out = new Set();

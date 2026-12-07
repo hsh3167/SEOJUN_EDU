@@ -125,7 +125,8 @@ export const MAP_NODE_COORDS = [
 
 /**
  * Worlds follow the 2022 revised curriculum for 2nd grade (2027):
- * - 수학 월드: every 2nd-grade math unit, 1학기 6 + 2학기 6 (one stage per unit).
+ * - 수학 월드: the whole 2nd-grade math course, 1학기 6 + 2학기 6 units split into 21
+ *   stages (one per topic; a few built games stay as 도전 stages inside their unit).
  * - 자연 · 나 · 마을 · 세계 월드: the four 2nd-grade 통합교과 books.
  *   자연 월드 also previews 3~4th-grade science (magnets, floating) through play.
  * - 한국 역사 월드: bonus story world (not part of the 2nd-grade curriculum).
@@ -133,14 +134,14 @@ export const MAP_NODE_COORDS = [
  * Stage ids are saved in progress (clearedStages), so built stages keep their ids
  * even when they move. `code` is filled in below from the world number and order.
  * `unit` names the textbook unit the stage covers. A world with more than 6 stages
- * shows them 6 at a time with `pageLabels` tabs.
+ * is split into map pages: `mapPages` [[label, count], ...] or 6 at a time.
  */
 export const WORLDS = [
   {
     id: 'math',
     number: 1,
     title: '수학 월드',
-    tagline: '2학년 수학 12단원 대모험!',
+    tagline: '2학년 수학 1·2학기 전 과정 대모험!',
     iconAsset: 'worlds/icon_math.jpg',
     mapAsset: 'worlds/map_math.jpg',
     cardBg: 'bg-gradient-to-b from-[#FF4642] via-[#E52521] to-[#C81915]',
@@ -153,12 +154,30 @@ export const WORLDS = [
     groundTop: '#22C55E',
     groundBottom: '#B45309',
     nodeColor: '#E52521',
-    pageLabels: ['1학기', '2학기'],
+    mapPages: [['1학기 ①', 5], ['1학기 ②', 6], ['2학기 ①', 4], ['2학기 ②', 6]],
     stages: [
-      // ---- 1학기 ----
+      // ---- 1학기 ① · 1학기 1~2단원: 세 자리 수 · 도형 ----
+      {
+        id: 'math-13',
+        unit: '1학기 1단원 · 세 자리 수',
+        title: '백 블록 공장',
+        subtitle: '백·몇백 · 세 자리 수 만들기 · 읽고 쓰기',
+        description: '100·10·1 블록을 모아 주문받은 세 자리 수를 만들고 읽고 써요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      {
+        id: 'math-14',
+        unit: '1학기 1단원 · 세 자리 수',
+        title: '뛰어 세기 레이스',
+        subtitle: '뛰어 세기 · 크기 비교',
+        description: '1·10·100씩 뛰어 세고 더 큰 수를 골라 결승선까지 달려요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
       {
         id: 'math-1',
-        unit: '1학기 1단원 · 세 자리 수',
+        unit: '1학기 1단원 · 세 자리 수 (도전: 3학년 세 자리 뺄셈 미리보기)',
         title: '블록 타이쿤',
         subtitle: '100·10·1 자릿값과 받아내림',
         description: '100 · 10 · 1 블록을 쪼개며 세 자리 수와 받아내림의 원리를 익혀요!',
@@ -170,13 +189,41 @@ export const WORLDS = [
         unit: '1학기 2단원 · 여러 가지 도형',
         title: '도형 설계사',
         subtitle: '원·삼각형·사각형·오각형·육각형',
-        description: '칠교판 조각과 쌓기나무로 멋진 성을 똑같이 지어요!',
+        description: '도형을 찾고 꼭짓점과 변을 세고, 칠교판 조각을 살펴봐요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      {
+        id: 'math-15',
+        unit: '1학기 2단원 · 여러 가지 도형',
+        title: '쌓기나무 건축가',
+        subtitle: '설명대로 쌓기 · 층과 위치',
+        description: '"1층에 3개, 가운데 위에 1개" 설명대로 쌓은 모양을 찾아요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      // ---- 1학기 ② · 1학기 3~6단원: 덧셈과 뺄셈 · 길이 · 분류 · 곱셈 ----
+      {
+        id: 'math-16',
+        unit: '1학기 3단원 · 덧셈과 뺄셈',
+        title: '받아올림 덧셈 공장',
+        subtitle: '두 자리 수 덧셈 · 받아올림 · 여러 방법',
+        description: '일의 자리가 10을 넘으면 받아올려요! 블록과 세로셈으로 덧셈을 정복해요.',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      {
+        id: 'math-17',
+        unit: '1학기 3단원 · 덧셈과 뺄셈',
+        title: '□ 탐정 사무소',
+        subtitle: '받아내림 뺄셈 · 덧셈과 뺄셈의 관계 · □ 구하기 · 세 수',
+        description: '받아내림 뺄셈을 하고, 덧셈과 뺄셈의 관계로 □ 속 숨은 수를 찾아요!',
         playable: true,
         gameId: 'quest-math',
       },
       {
         id: 'math-2',
-        unit: '1학기 3단원 · 덧셈과 뺄셈',
+        unit: '1학기 3단원 · 덧셈과 뺄셈 (도전: 세 자리 세로셈)',
         title: '세로셈 마스터',
         subtitle: '받아올림·받아내림 세로셈',
         description: '블록 없이 직접 필산·암산으로 받아내림 뺄셈을 정복해요!',
@@ -202,15 +249,15 @@ export const WORLDS = [
         gameId: 'quest-math',
       },
       {
-        id: 'math-3',
+        id: 'math-18',
         unit: '1학기 6단원 · 곱셈',
-        title: '우주선 연료 채우기',
-        subtitle: '묶어 세기 · 몇의 몇 배',
-        description: '묶어 세기로 연료 탱크를 채우고 로켓을 발사해 보아요!',
+        title: '묶어 세기 사탕 가게',
+        subtitle: '묶어 세기 · 몇의 몇 배 · 곱셈식',
+        description: '사탕을 몇 개씩 묶어 세고 "몇의 몇 배"를 곱셈식으로 써요!',
         playable: true,
-        gameId: 'rocket-fuel',
+        gameId: 'quest-math',
       },
-      // ---- 2학기 ----
+      // ---- 2학기 ① · 2학기 1~3단원: 네 자리 수 · 곱셈구구 · 길이(m) ----
       {
         id: 'math-9',
         unit: '2학기 1단원 · 네 자리 수',
@@ -230,11 +277,39 @@ export const WORLDS = [
         gameId: 'quest-math',
       },
       {
+        id: 'math-3',
+        unit: '2학기 2단원 · 곱셈구구 (도전: 6~9단)',
+        title: '우주선 연료 채우기',
+        subtitle: '6~9단 · 빈칸 곱셈',
+        description: '6·7·8·9단 곱셈구구로 연료 탱크를 채우고 로켓을 발사해요!',
+        playable: true,
+        gameId: 'rocket-fuel',
+      },
+      {
         id: 'math-11',
         unit: '2학기 3단원 · 길이 재기 (m)',
         title: '줄자 점프 대회',
         subtitle: '몇 m 몇 cm · 길이의 합과 차',
         description: '멀리뛰기 기록을 m와 cm로 재고 누가 얼마나 더 멀리 뛰었는지 비교해요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      // ---- 2학기 ② · 2학기 4~6단원: 시각과 시간 · 표와 그래프 · 규칙 ----
+      {
+        id: 'math-19',
+        unit: '2학기 4단원 · 시각과 시간',
+        title: '시계탑 수리공',
+        subtitle: '몇 시 몇 분 · 몇 분 전 · 1시간=60분 · 걸린 시간',
+        description: '시계탑 바늘을 돌려 시각을 맞추고 걸린 시간을 구해요!',
+        playable: true,
+        gameId: 'quest-math',
+      },
+      {
+        id: 'math-20',
+        unit: '2학기 4단원 · 시각과 시간',
+        title: '달력 탐험대',
+        subtitle: '오전·오후 · 하루 24시간 · 1주일 · 1년 12개월',
+        description: '하루를 오전·오후로 나누고 달력에서 날짜와 요일을 찾아요!',
         playable: true,
         gameId: 'quest-math',
       },
@@ -246,6 +321,15 @@ export const WORLDS = [
         description: '시계를 맞추고 cm·m 다리를 이어 기차를 출발시켜요!',
         playable: true,
         gameId: 'train-station',
+      },
+      {
+        id: 'math-21',
+        unit: '2학기 5단원 · 표와 그래프',
+        title: '○ 그래프 화가',
+        subtitle: '표로 정리하기 · ○ 그래프 그리기',
+        description: '친구들의 대답을 표로 세고 칸에 ○를 그려 직접 그래프를 완성해요!',
+        playable: true,
+        gameId: 'quest-math',
       },
       {
         id: 'math-12',
@@ -648,14 +732,44 @@ export const WORLDS = [
   },
 ];
 
-// Stage codes ("1-1" ... "1-12") come from the world number and the stage order.
+// Stage codes ("1-1" ... "1-21") come from the world number and the stage order.
 WORLDS.forEach((world) => {
   world.stages.forEach((stage, idx) => {
     stage.code = `${world.number}-${idx + 1}`;
   });
 });
 
+/** The map code ("1-3") of a stage id, for games that show their own stage number. */
+export function stageCode(stageId) {
+  for (const w of WORLDS) {
+    const st = w.stages.find((x) => x.id === stageId);
+    if (st) return st.code;
+  }
+  return '';
+}
+
 export const MAP_PAGE_SIZE = 6;
+
+/** Map pages of a world: [{ label, start, count }], at most 6 stages each. */
+export function getMapPages(world) {
+  if (world.mapPages) {
+    let start = 0;
+    return world.mapPages.map(([label, count]) => {
+      const page = { label, start, count };
+      start += count;
+      return page;
+    });
+  }
+  const pages = [];
+  for (let start = 0; start < world.stages.length; start += MAP_PAGE_SIZE) {
+    pages.push({
+      label: world.pageLabels?.[pages.length] || `${pages.length + 1}`,
+      start,
+      count: Math.min(MAP_PAGE_SIZE, world.stages.length - start),
+    });
+  }
+  return pages;
+}
 
 /**
  * A stage under construction never blocks the road: once the stage before it is

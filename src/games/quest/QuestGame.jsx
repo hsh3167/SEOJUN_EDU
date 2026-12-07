@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Delete, RotateCcw, Star, Volume2 } from 'lucide-react';
+import { Check, Delete, Minus, Plus, RotateCcw, Star, Volume2 } from 'lucide-react';
 import TopHud from '../../components/TopHud';
 import { fxBus } from '../../components/FxCanvas';
 import { getWorldById } from '../../data/academyData';
@@ -13,6 +13,8 @@ import {
   playWrong,
 } from '../../utils/sound';
 import { speak, stopSpeaking } from '../../utils/speech';
+import AnalogClock from '../math/TrainStation/AnalogClock';
+import { Blocks } from './visuals';
 
 /**
  * Shared engine for the curriculum stages: an intro briefing, a run of
@@ -367,6 +369,197 @@ function OrderAnswer({ q, status, onCorrect, onWrong, onStep }) {
   );
 }
 
+/* ---------- hands-on: build a number from blocks ---------- */
+
+const PLACES = {
+  th: { v: 1000, name: '1000', color: '#FB923C' },
+  h: { v: 100, name: '100', color: '#60A5FA' },
+  t: { v: 10, name: '10', color: '#34D399' },
+  o: { v: 1, name: '1', color: '#FBD000' },
+};
+
+function splitPlaces(n) {
+  return { th: Math.floor(n / 1000), h: Math.floor(n / 100) % 10, t: Math.floor(n / 10) % 10, o: n % 10 };
+}
+
+function BuildAnswer({ q, status, onCorrect, onWrong }) {
+  const places = q.places || ['h', 't', 'o'];
+  const [cnt, setCnt] = useState({ th: 0, h: 0, t: 0, o: 0 });
+  const done = status !== 'ask';
+  const shown = done ? splitPlaces(q.target) : cnt;
+  const value = places.reduce((a, k) => a + shown[k] * PLACES[k].v, 0);
+
+  const change = (k, d) => {
+    playClick();
+    setCnt((c) => ({ ...c, [k]: Math.max(0, Math.min(9, c[k] + d)) }));
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row items-center gap-4 w-full">
+      <div className="flex-1 min-w-0 w-full rounded-2xl bg-white/70 border-[3px] border-slate-200 p-2 flex flex-col items-center gap-1">
+        <div className="w-full max-w-[460px]">
+          <Blocks th={shown.th} h={shown.h} t={shown.t} o={shown.o} />
+        </div>
+        <div className={`font-game text-4xl tabular-nums ${done ? 'text-[#22B14C]' : 'text-slate-900'}`}>{value}</div>
+      </div>
+      <div className="flex flex-col gap-2 shrink-0">
+        {places.map((k) => (
+          <div key={k} className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={done || cnt[k] === 0}
+              onClick={() => change(k, -1)}
+              className="mario-btn h-12 w-12 rounded-xl bg-white disabled:opacity-40 flex items-center justify-center cursor-pointer"
+              aria-label={`${PLACES[k].name} 블록 빼기`}
+            >
+              <Minus className="w-5 h-5" />
+            </button>
+            <div
+              className="min-w-[124px] h-12 rounded-xl border-[3px] border-slate-900 flex items-center justify-center gap-1.5 font-game text-lg"
+              style={{ backgroundColor: PLACES[k].color }}
+            >
+              {PLACES[k].name} × {shown[k]}
+            </div>
+            <button
+              type="button"
+              disabled={done || cnt[k] === 9}
+              onClick={() => change(k, 1)}
+              className="mario-btn h-12 w-12 rounded-xl bg-white disabled:opacity-40 flex items-center justify-center cursor-pointer"
+              aria-label={`${PLACES[k].name} 블록 더하기`}
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          </div>
+        ))}
+        {!done && (
+          <button
+            type="button"
+            onClick={(e) => (value === q.target ? onCorrect(e.currentTarget) : onWrong())}
+            className="mario-btn mt-1 min-h-[54px] rounded-2xl bg-[#22B14C] text-white font-game text-xl cursor-pointer"
+          >
+            다 만들었어요!
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- hands-on: set the clock ---------- */
+
+function ClockAnswer({ q, status, onCorrect, onWrong }) {
+  const [t, setT] = useState({ h: q.startHour || 12, m: 0 });
+  const done = status !== 'ask';
+  const shown = done ? { h: q.hour, m: q.minute } : t;
+
+  const nudge = (d) => {
+    playClick();
+    setT((c) => {
+      const total = ((((c.h % 12) * 60 + c.m + d) % 720) + 720) % 720;
+      return { h: Math.floor(total / 60) || 12, m: total % 60 };
+    });
+  };
+
+  const btn = 'mario-btn h-12 min-w-[86px] px-2 rounded-xl bg-white font-black text-sm text-slate-900 cursor-pointer disabled:opacity-40';
+
+  return (
+    <div className="flex items-center justify-center gap-5 w-full">
+      <div className="w-[250px] h-[250px] md:w-[290px] md:h-[290px] shrink-0">
+        <AnalogClock
+          hour={shown.h}
+          minute={shown.m}
+          interactive={!done}
+          onChange={(h, m) => setT({ h, m })}
+          className="w-full h-full"
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-black text-slate-600">바늘을 손가락으로 돌리거나 버튼을 눌러요</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" disabled={done} onClick={() => nudge(-60)} className={btn}>짧은바늘 ◀</button>
+          <button type="button" disabled={done} onClick={() => nudge(60)} className={btn}>짧은바늘 ▶</button>
+          <button type="button" disabled={done} onClick={() => nudge(-5)} className={btn}>긴바늘 -5분</button>
+          <button type="button" disabled={done} onClick={() => nudge(5)} className={btn}>긴바늘 +5분</button>
+          <button type="button" disabled={done} onClick={() => nudge(-1)} className={btn}>긴바늘 -1분</button>
+          <button type="button" disabled={done} onClick={() => nudge(1)} className={btn}>긴바늘 +1분</button>
+        </div>
+        {!done && (
+          <button
+            type="button"
+            onClick={(e) =>
+              t.h % 12 === q.hour % 12 && t.m === q.minute ? onCorrect(e.currentTarget) : onWrong()
+            }
+            className="mario-btn min-h-[54px] rounded-2xl bg-[#22B14C] text-white font-game text-xl cursor-pointer"
+          >
+            다 맞췄어요!
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- hands-on: draw a ○ graph ---------- */
+
+function GraphAnswer({ q, status, onCorrect, onWrong }) {
+  const max = q.max || 6;
+  const [vals, setVals] = useState(() => q.rows.map(() => 0));
+  const done = status !== 'ask';
+  const shown = done ? q.rows.map((r) => r[1]) : vals;
+
+  const tap = (col, level) => {
+    if (done) return;
+    playClick();
+    setVals((v) => v.map((x, i) => (i === col ? (x === level ? level - 1 : level) : x)));
+  };
+
+  const submit = (e) => {
+    const wrong = q.rows.findIndex((r, i) => r[1] !== vals[i]);
+    if (wrong === -1) onCorrect(e.currentTarget);
+    else onWrong(`${splitEmoji(q.rows[wrong][0]).text || q.rows[wrong][0]} 줄의 ○ 개수를 표와 다시 비교해 봐요!`);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-end gap-1 bg-white rounded-2xl border-[3px] border-slate-900 p-2">
+        <div className="flex flex-col-reverse items-end pr-1 text-xs font-black text-slate-500">
+          <span className="h-10" />
+          {Array.from({ length: max }, (_, i) => (
+            <span key={i} className="h-9 flex items-center">{i + 1}</span>
+          ))}
+        </div>
+        {q.rows.map(([label], col) => (
+          <div key={label} className="flex flex-col-reverse items-center w-14">
+            <span className="h-10 w-full flex items-center justify-center border-t-[3px] border-slate-900 text-2xl">
+              {splitEmoji(label).icon || label}
+            </span>
+            {Array.from({ length: max }, (_, lv) => (
+              <button
+                key={lv}
+                type="button"
+                disabled={done}
+                onClick={() => tap(col, lv + 1)}
+                className={`h-9 w-full border border-slate-200 text-2xl font-black cursor-pointer ${lv < shown[col] ? 'text-[#E52521]' : 'text-slate-200 hover:text-slate-300'}`}
+              >
+                ○
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      {!done && (
+        <button
+          type="button"
+          onClick={submit}
+          className="mario-btn min-h-[54px] px-8 rounded-2xl bg-[#22B14C] text-white font-game text-xl cursor-pointer"
+        >
+          그래프 완성!
+        </button>
+      )}
+    </div>
+  );
+}
+
 function josa(word) {
   const ch = String(word).trim().slice(-1);
   const code = ch.charCodeAt(0);
@@ -512,7 +705,7 @@ export default function QuestGame({
     setPhase('play');
   };
 
-  const wide = q && (q.type === 'sort' || q.type === 'order' || !q.visual);
+  const wide = q && (['sort', 'order', 'build', 'clock'].includes(q.type) || !q.visual);
 
   const answer = useMemo(() => {
     if (!q) return null;
@@ -530,6 +723,12 @@ export default function QuestGame({
         return <SortAnswer key={idx} {...props} />;
       case 'order':
         return <OrderAnswer key={idx} {...props} />;
+      case 'build':
+        return <BuildAnswer key={idx} {...props} />;
+      case 'clock':
+        return <ClockAnswer key={idx} {...props} />;
+      case 'graph':
+        return <GraphAnswer key={idx} {...props} />;
       default:
         return null;
     }
@@ -671,11 +870,14 @@ export default function QuestGame({
                 </motion.div>
               ) : (
                 <div className="flex-1 rounded-2xl border-[3px] border-dashed border-slate-900/30 px-4 py-2 text-base font-black text-slate-700/70">
-                  {q.type === 'sort'
-                    ? '하나씩 골라서 알맞은 상자에 넣어요!'
-                    : q.type === 'order'
-                      ? '순서대로 하나씩 눌러요!'
-                      : '잘 보고 골라 봐요!'}
+                  {{
+                    sort: '하나씩 골라서 알맞은 상자에 넣어요!',
+                    order: '순서대로 하나씩 눌러요!',
+                    build: '+ 와 - 버튼으로 블록을 모아 수를 만들어요!',
+                    clock: '긴바늘은 분, 짧은바늘은 시를 가리켜요!',
+                    graph: '칸을 눌러 아래부터 ○를 그려요!',
+                    num: '숫자를 누르고 확인을 눌러요!',
+                  }[q.type] || '잘 보고 골라 봐요!'}
                 </div>
               )}
             </AnimatePresence>
@@ -777,3 +979,6 @@ export default function QuestGame({
   );
 }
 
+
+// Exported for render checks.
+export { BuildAnswer, ChoiceAnswer, ClockAnswer, GraphAnswer, MultiAnswer, NumAnswer, OrderAnswer, SortAnswer };

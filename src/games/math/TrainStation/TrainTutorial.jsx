@@ -5,6 +5,7 @@ import AnalogClock from './AnalogClock';
 import { PIECE_STYLES, formatTime } from './trainEngine';
 import { playClack, playClick, playCoin, playSuccess } from '../../../utils/sound';
 import { useSpeakTutorialStep } from '../../../utils/speech';
+import { stageCode } from '../../../data/academyData';
 
 const TOTAL_STEPS = 4;
 
@@ -59,7 +60,7 @@ export default function TrainTutorial({ onSkip }) {
         <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-4 py-2 flex items-center gap-2">
           <span className="text-2xl">🚂</span>
           <div className="leading-tight">
-            <div className="font-game text-base text-slate-950">1-10 기차역 시계 &amp; 길이</div>
+            <div className="font-game text-base text-slate-950">{stageCode('math-4')} 기차역 시계 &amp; 길이</div>
             <div className="text-xs font-black text-slate-500">
               {step + 1} / {TOTAL_STEPS}
             </div>

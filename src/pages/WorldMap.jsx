@@ -5,7 +5,7 @@ import TopHud from '../components/TopHud';
 import AssetImage from '../components/AssetImage';
 import {
   MAP_NODE_COORDS,
-  MAP_PAGE_SIZE,
+  getMapPages,
   getWorldById,
   isStageUnlocked as isStageUnlockedIn,
 } from '../data/academyData';
@@ -32,16 +32,18 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
   const [selectedIdx, setSelectedIdx] = useState(getFrontierIndex);
   const [lockNotice, setLockNotice] = useState(null);
 
-  // Worlds with more than 6 stages (수학: 1학기 · 2학기) show one page of 6 at a time.
-  const pageCount = Math.ceil(world.stages.length / MAP_PAGE_SIZE);
-  const [page, setPage] = useState(() => Math.floor(getFrontierIndex() / MAP_PAGE_SIZE));
-  const pageStart = page * MAP_PAGE_SIZE;
-  const pageStages = world.stages.slice(pageStart, pageStart + MAP_PAGE_SIZE);
+  // Long worlds (수학: 1학기 ①② · 2학기 ①②) show one page of up to 6 stages at a time.
+  const pages = getMapPages(world);
+  const pageCount = pages.length;
+  const pageOf = (i) => Math.max(0, pages.findIndex((p) => i >= p.start && i < p.start + p.count));
+  const [page, setPage] = useState(() => pageOf(getFrontierIndex()));
+  const pageStart = pages[page].start;
+  const pageStages = world.stages.slice(pageStart, pageStart + pages[page].count);
 
   useEffect(() => {
     const frontier = getFrontierIndex();
     setSelectedIdx(frontier);
-    setPage(Math.floor(frontier / MAP_PAGE_SIZE));
+    setPage(pageOf(frontier));
     setLockNotice(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldId, clearedStages]);
@@ -51,8 +53,8 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
     playClick();
     setLockNotice(null);
     setPage(nextPage);
-    const start = nextPage * MAP_PAGE_SIZE;
-    const inPage = world.stages.slice(start, start + MAP_PAGE_SIZE);
+    const { start, count } = pages[nextPage];
+    const inPage = world.stages.slice(start, start + count);
     const pick = inPage.findIndex((s, i) => isStageUnlocked(start + i) && !clearedStages[s.id]);
     setSelectedIdx(start + Math.max(0, pick));
   };
@@ -181,12 +183,11 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
           )}
         </AnimatePresence>
 
-        {/* Semester tabs (수학 월드: 1학기 · 2학기) */}
+        {/* Page tabs (수학 월드: 1학기 ①② · 2학기 ①②) */}
         {pageCount > 1 && (
           <div className="absolute top-3 left-3 z-30 flex gap-1.5 rounded-2xl bg-slate-900/80 p-1.5 shadow-[0_4px_0_#0f172a]">
             {Array.from({ length: pageCount }, (_, p) => {
-              const start = p * MAP_PAGE_SIZE;
-              const stagesInPage = world.stages.slice(start, start + MAP_PAGE_SIZE);
+              const stagesInPage = world.stages.slice(pages[p].start, pages[p].start + pages[p].count);
               const done = stagesInPage.filter((s) => clearedStages[s.id]).length;
               const active = p === page;
               return (
@@ -198,7 +199,7 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
                     active ? 'bg-[#FBD000] text-slate-950' : 'bg-[#FFFDF5] text-slate-600'
                   }`}
                 >
-                  <span className="font-game text-base">{world.pageLabels?.[p] || `${p + 1}`}</span>
+                  <span className="font-game text-base">{pages[p].label}</span>
                   <span className="text-[10px]">
                     {done}/{stagesInPage.length} 클리어
                   </span>

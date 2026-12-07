@@ -33,6 +33,7 @@ import {
   getColumnExpectation,
   submitDigit,
 } from './masterEngine';
+import { stageCode } from '../../../data/academyData';
 
 const MODES = [
   { id: 'practice', label: '연습', desc: '차근차근 필산' },
@@ -243,7 +244,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
         <section className="col-span-6 mario-card rounded-3xl bg-[#FFFDF5] p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-[#049CD8] text-white border-2 border-slate-900 px-3.5 py-1 text-xs font-black">
-              STAGE 1-3 · 세로셈 마스터 ({MODES.find((m) => m.id === mode)?.desc}) ·{' '}
+              STAGE {stageCode('math-2')} · 세로셈 마스터 ({MODES.find((m) => m.id === mode)?.desc}) ·{' '}
               {Math.min(questionIndex + 1, ROUND_TOTAL)}/{ROUND_TOTAL}
             </span>
             {mode === 'boss' && (
@@ -561,7 +562,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#22B14C] text-white px-3 py-0.5 text-xs font-black mb-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  STAGE 1-3 클리어!
+                  STAGE {stageCode('math-2')} 클리어!
                 </div>
                 <h2 className="font-game text-3xl text-slate-950">세로셈 마스터 등극!!</h2>
                 <p className="text-sm font-bold text-slate-600 mt-1">

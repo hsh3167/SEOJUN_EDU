@@ -132,7 +132,7 @@ export function Tangram() {
 /* ---------------- 쌓기나무 ---------------- */
 
 /** Columns of cubes in one row; every cube is visible. heights: [2,1,3] */
-export function CubeStack({ heights }) {
+export function CubeStack({ heights, small = false }) {
   const s = 40;
   const dx = s * 0.5;
   const dy = s * 0.35;
@@ -155,7 +155,11 @@ export function CubeStack({ heights }) {
   });
   // draw back-to-front: left columns first, bottom first
   return (
-    <svg viewBox={`0 ${-dy} ${w} ${h + dy}`} className={svgCls} style={fit(260)}>
+    <svg
+      viewBox={`0 ${-dy} ${w} ${h + dy}`}
+      className={small ? 'h-16 md:h-20 w-auto' : svgCls}
+      style={small ? undefined : fit(260)}
+    >
       {cubes}
     </svg>
   );
@@ -841,6 +845,33 @@ export function TownGrid({ cells, labels = {} }) {
           {labels[c] && <span className="text-[11px] font-black text-slate-700">{labels[c]}</span>}
         </div>
       ))}
+    </div>
+  );
+}
+
+/* ---------------- 세로셈 ---------------- */
+
+/** Two numbers written in columns (세로셈) with an empty answer row. */
+export function Vertical({ a, b, op = '+', carry = false }) {
+  const width = Math.max(String(a).length, String(b).length) + 1;
+  const pad = (n) => String(n).padStart(width, ' ').split('');
+  const cell = 'h-12 w-11 flex items-center justify-center font-game text-4xl';
+  return (
+    <div className="inline-flex flex-col items-end rounded-2xl bg-white border-[3px] border-slate-900 px-4 py-2">
+      {carry && (
+        <div className="flex">
+          {pad('').map((_, i) => (
+            <span key={i} className="h-6 w-11 text-center text-sm font-black text-[#E52521]">{i === width - 2 ? '□' : ''}</span>
+          ))}
+        </div>
+      )}
+      <div className="flex">{pad(a).map((d, i) => <span key={i} className={cell}>{d.trim()}</span>)}</div>
+      <div className="flex border-b-4 border-slate-900">
+        {pad(b).map((d, i) => (
+          <span key={i} className={cell}>{i === 0 ? op : d.trim()}</span>
+        ))}
+      </div>
+      <div className="flex">{pad('').map((_, i) => <span key={i} className={`${cell} text-[#E52521]`}>{i === 0 ? '' : '?'}</span>)}</div>
     </div>
   );
 }
