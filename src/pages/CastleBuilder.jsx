@@ -23,6 +23,49 @@ import { speak, stopSpeaking } from '../utils/speech';
 
 const BUILD_MS = 950;
 
+/** Build-list icons are crops of the real castle art: [viewBox, pieces drawn]. */
+const ICON_VIEW = {
+  palisade: ['292 296 110 110'],
+  watchtower: ['540 168 180 240'],
+  woodgate: ['424 290 112 112'],
+  campfire: ['118 392 104 84'],
+  flag: ['566 112 130 130', ['watchtower', 'flag']],
+  stonewall: ['282 256 150 150'],
+  'tower-l': ['205 100 120 310'],
+  'tower-r': ['635 100 120 310'],
+  biggate: ['404 196 152 210'],
+  moat: ['196 380 200 80'],
+  drawbridge: ['432 386 96 76'],
+  smithy: ['44 262 190 150'],
+  stable: ['748 290 170 118'],
+  keep: ['370 2 220 300'],
+  goldroof: ['428 2 104 108', ['keep', 'goldroof']],
+  knights: ['384 384 64 100'],
+  villagers: ['6 270 150 150'],
+  garden: ['212 424 100 82'],
+  banners: ['302 290 76 76', ['stonewall', 'banners']],
+  fountain: ['420 432 120 96'],
+  fireworks: ['270 10 130 120'],
+};
+
+function PieceIcon({ piece, locked }) {
+  const [view, with_] = ICON_VIEW[piece.id] || ['0 0 960 540'];
+  return (
+    <span
+      className={`relative h-14 w-14 shrink-0 rounded-xl border-2 border-slate-900 overflow-hidden bg-gradient-to-b from-[#8ec0e6] to-[#e9e4cf] ${
+        locked ? 'grayscale opacity-60' : ''
+      }`}
+    >
+      <CastleScene built={with_ || [piece.id]} mini viewBox={view} align="xMidYMid meet" className="absolute inset-0 w-full h-full" />
+      {locked && (
+        <span className="absolute inset-0 flex items-center justify-center bg-slate-900/35">
+          <Lock className="w-6 h-6 text-white drop-shadow" />
+        </span>
+      )}
+    </span>
+  );
+}
+
 function hasBatchim(word) {
   const code = word.charCodeAt(word.length - 1);
   return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
@@ -302,13 +345,7 @@ export default function CastleBuilder({ onBackHome }) {
                                   : 'bg-white'
                           }`}
                         >
-                          <span
-                            className={`h-12 w-12 shrink-0 rounded-xl border-2 border-slate-900 flex items-center justify-center text-[28px] ${
-                              locked ? 'bg-slate-300 grayscale' : 'bg-white'
-                            }`}
-                          >
-                            {locked ? '🔒' : piece.emoji}
-                          </span>
+                          <PieceIcon piece={piece} locked={locked} />
                           <span className="min-w-0 flex-1">
                             <span className="block font-game text-lg text-slate-950 leading-tight truncate">
                               {piece.name}
