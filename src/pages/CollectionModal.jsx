@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Lock, RotateCcw, Sparkles, Store, Users, X } from 'lucide-react';
+import { Crown, Lock, RotateCcw, Sparkles, Star, Store, Users, X } from 'lucide-react';
 import { CHARACTERS, SHOP_LEVELS } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import AssetImage from '../components/AssetImage';
@@ -14,7 +14,22 @@ export default function CollectionModal({ open, onClose }) {
   const coins = useAcademyStore((s) => s.coins);
   const shopLevel = useAcademyStore((s) => s.shopLevel);
   const unlockedCharacters = useAcademyStore((s) => s.unlockedCharacters);
+  const stars = useAcademyStore((s) => s.stars);
   const upgradeShop = useAcademyStore((s) => s.upgradeShop);
+  const buyCharacter = useAcademyStore((s) => s.buyCharacter);
+  const isOwned = (char) => !char.isVip || unlockedCharacters.includes(char.id);
+  const ownedCount = CHARACTERS.filter(isOwned).length;
+
+  const handleBuy = (char) => {
+    const res = buyCharacter(char.id);
+    if (res.ok) {
+      playUpgrade();
+      fxBus.confetti({ count: 70 });
+      fxBus.comicText({ text: `${char.name} 합류!`, color: char.accentColor });
+    } else {
+      playClick();
+    }
+  };
   const resetAllStageProgress = useAcademyStore((s) => s.resetAllStageProgress);
 
   const handleUpgrade = () => {
@@ -55,7 +70,7 @@ export default function CollectionModal({ open, onClose }) {
                     히어로 도감 &amp; 상점
                   </h2>
                   <p className="text-xs font-bold text-slate-950 bg-white/80 rounded-full px-2.5 py-0.5 inline-block mt-0.5">
-                    캐릭터 {unlockedCharacters.length}/{CHARACTERS.length} · 상점 Lv.{shopLevel}
+                    캐릭터 {ownedCount}/{CHARACTERS.length} · 상점 Lv.{shopLevel}
                   </p>
                 </div>
               </div>
@@ -74,7 +89,7 @@ export default function CollectionModal({ open, onClose }) {
                   }`}
                 >
                   <Users className="w-4 h-4" />
-                  <span>캐릭터 ({unlockedCharacters.length}/{CHARACTERS.length})</span>
+                  <span>캐릭터 ({ownedCount}/{CHARACTERS.length})</span>
                 </button>
                 <button
                   type="button"
@@ -123,8 +138,8 @@ export default function CollectionModal({ open, onClose }) {
               {tab === 'characters' ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 h-full">
                   {CHARACTERS.map((char) => {
-                    const unlocked =
-                      unlockedCharacters.includes(char.id) || shopLevel >= char.unlockLevel;
+                    const unlocked = isOwned(char);
+                    const canBuy = char.price && coins >= char.price.coins && stars >= char.price.stars;
                     return (
                       <div
                         key={char.id}
@@ -139,7 +154,7 @@ export default function CollectionModal({ open, onClose }) {
                           subtitle={char.title}
                           accentColor={char.accentColor}
                           locked={!unlocked}
-                          className="w-full h-32 rounded-xl"
+                          className="w-full h-32 rounded-xl bg-gradient-to-b from-sky-50 to-white"
                         />
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-1">
@@ -153,12 +168,30 @@ export default function CollectionModal({ open, onClose }) {
                                   : 'bg-[#38A3FF] text-white'
                               }`}
                             >
-                              {char.isVip ? `VIP · Lv.${char.unlockLevel}` : '기본'}
+                              {char.isVip ? '특수' : '기본'}
                             </span>
                           </div>
                           <p className="text-[11px] font-medium text-slate-600 line-clamp-2 leading-snug">
-                            {unlocked ? char.description : `상점 Lv.${char.unlockLevel} 달성 시 해금`}
+                            {unlocked ? char.description : '코인과 별을 모아 데려올 수 있어요!'}
                           </p>
+                          {!unlocked && char.price && (
+                            <button
+                              type="button"
+                              disabled={!canBuy}
+                              onClick={() => handleBuy(char)}
+                              className={`mario-btn w-full min-h-[48px] rounded-xl font-black text-xs flex items-center justify-center gap-1.5 ${
+                                canBuy
+                                  ? 'bg-[#FBD000] hover:bg-yellow-300 text-slate-950 cursor-pointer'
+                                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                              }`}
+                            >
+                              <Sparkles className="w-3.5 h-3.5" />
+                              <span>{char.price.coins} 코인</span>
+                              <Star className="w-3.5 h-3.5 fill-current" />
+                              <span>{char.price.stars}</span>
+                              <span>데려오기</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );

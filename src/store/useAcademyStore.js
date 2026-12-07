@@ -9,7 +9,8 @@ import {
 } from '../data/academyData';
 import { CASTLE_PIECES_BY_ID, getCurrentEra, getPieceStatus } from '../data/castleData';
 
-const INITIAL_UNLOCKED_CHARACTERS = CHARACTERS.filter((c) => c.unlockLevel <= 1).map((c) => c.id);
+// Basic characters are always with you; special (isVip) ones are bought with coins and stars.
+const INITIAL_UNLOCKED_CHARACTERS = CHARACTERS.filter((c) => !c.isVip).map((c) => c.id);
 
 function createFreshMissions() {
   return DEFAULT_DAILY_MISSIONS.map((m) => ({ ...m }));
@@ -166,17 +167,12 @@ export const useAcademyStore = create(
         }
 
         const newLevel = nextLevelInfo.level;
-        const newlyUnlocked = CHARACTERS.filter(
-          (c) => c.unlockLevel <= newLevel && !state.unlockedCharacters.includes(c.id),
-        ).map((c) => c.id);
-
         set({
           coins: state.coins - nextLevelInfo.cost,
           shopLevel: newLevel,
-          unlockedCharacters: [...state.unlockedCharacters, ...newlyUnlocked],
         });
 
-        return { upgraded: true, newLevel, newlyUnlocked };
+        return { upgraded: true, newLevel, newlyUnlocked: [] };
       },
 
       /**
@@ -201,6 +197,26 @@ export const useAcademyStore = create(
         });
         const eraAfter = getCurrentEra(nextBuilt);
         return { ok: true, piece, eraCompleted: eraAfter > eraBefore ? eraBefore : null };
+      },
+
+      /**
+       * 특수 캐릭터 사기: spends the character's price in coins and stars.
+       * Returns { ok, missingCoins, missingStars }.
+       */
+      buyCharacter: (characterId) => {
+        const state = get();
+        const char = CHARACTERS.find((c) => c.id === characterId);
+        if (!char?.price) return { ok: false, missingCoins: 0, missingStars: 0 };
+        if (state.unlockedCharacters.includes(characterId)) return { ok: true, missingCoins: 0, missingStars: 0 };
+        const missingCoins = Math.max(0, char.price.coins - state.coins);
+        const missingStars = Math.max(0, char.price.stars - state.stars);
+        if (missingCoins || missingStars) return { ok: false, missingCoins, missingStars };
+        set({
+          coins: state.coins - char.price.coins,
+          stars: state.stars - char.price.stars,
+          unlockedCharacters: [...state.unlockedCharacters, characterId],
+        });
+        return { ok: true, missingCoins: 0, missingStars: 0 };
       },
 
       unlockCharacter: (characterId) => {

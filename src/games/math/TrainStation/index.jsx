@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Heart, Lightbulb, RotateCcw, Star, TrainFront, Trophy, Undo2 } from 'lucide-react';
-import { existingAssets } from 'virtual:asset-manifest';
 import TopHud from '../../../components/TopHud';
 import AssetImage from '../../../components/AssetImage';
 import { fxBus } from '../../../components/FxCanvas';
@@ -40,10 +39,8 @@ import { stageCode } from '../../../data/academyData';
 const MAX_HEARTS = 5;
 const GAME_ID = 'train-station';
 
-// Passengers: only characters whose art exists, so no placeholder cards show up.
-const PASSENGERS = CHARACTERS.filter((c) =>
-  ['webp', 'jpg', 'png'].some((ext) => existingAssets.has(`${c.assetBase}_idle.${ext}`)),
-);
+// Passengers: the five basic characters (drawn in code until their painted art arrives).
+const PASSENGERS = CHARACTERS.filter((c) => !c.isVip);
 
 function passengerFor(index) {
   return PASSENGERS.length ? PASSENGERS[index % PASSENGERS.length] : null;

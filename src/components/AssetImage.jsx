@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sparkles, Image as ImageIcon, Lock } from 'lucide-react';
 import { existingAssets } from 'virtual:asset-manifest';
+import ChibiCharacter, { chibiFromSrc } from './ChibiCharacter';
 
 function normalizeAssetPath(rawPath) {
   if (!rawPath) return '';
@@ -28,6 +29,8 @@ export default function AssetImage({
   imgClassName = '',
   emoji, // shown big instead of the placeholder card while the art is missing
   quiet = false, // render an empty layer while the art is missing (e.g. map backgrounds)
+  chibiClassName, // classes for the code-drawn character instead of className (e.g. to enlarge it)
+  chibiAlign = 'bottom',
 }) {
   const [erroredSrc, setErroredSrc] = useState(null);
 
@@ -59,6 +62,22 @@ export default function AssetImage({
         draggable={false}
         onError={() => setErroredSrc(resolvedRel)}
         className={`${variant === 'character' ? 'object-contain' : 'object-cover'} select-none ${className} ${imgClassName}`}
+      />
+    );
+  }
+
+  // Characters without painted art yet are drawn in code (chibi SVG); locked ones as a silhouette.
+  const chibi = chibiFromSrc(primaryRel) || chibiFromSrc(secondaryRel);
+  if (chibi) {
+    const pose = chibiFromSrc(primaryRel)?.pose || chibi.pose;
+    return (
+      <ChibiCharacter
+        id={chibi.id}
+        pose={pose}
+        silhouette={locked}
+        title={alt || label}
+        align={chibiAlign}
+        className={`select-none ${chibiClassName ?? className}`}
       />
     );
   }

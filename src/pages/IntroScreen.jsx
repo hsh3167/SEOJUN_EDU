@@ -1,26 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Shield } from 'lucide-react';
-import { existingAssets } from 'virtual:asset-manifest';
 import AssetImage from '../components/AssetImage';
 import { fxBus } from '../components/FxCanvas';
 import { CHARACTERS, WORLDS } from '../data/academyData';
 import { playClick, playFanfare, playImpact, playSuccess, playWhoosh } from '../utils/sound';
 import { speak } from '../utils/speech';
 
-const hasArt = (base) => ['webp', 'jpg', 'png'].some((ext) => existingAssets.has(`${base}.${ext}`));
-
-// Everyone who has art joins the intro automatically as new characters are drawn.
-const CAST = [
-  { id: 'hero', name: '히어로', src: 'characters/hero_avatar.jpg', color: '#E52521', base: 'characters/hero_avatar' },
-  ...CHARACTERS.map((c) => ({
-    id: c.id,
-    name: c.name,
-    src: `${c.assetBase}_idle.png`,
-    color: c.accentColor,
-    base: `${c.assetBase}_idle`,
-  })),
-].filter((c) => hasArt(c.base)).slice(0, 5);
+// The five basic characters star in the intro (special ones are bought later).
+// Until painted art arrives, AssetImage draws them in code.
+const CAST = CHARACTERS.filter((c) => !c.isVip).map((c) => ({
+  id: c.id,
+  name: c.name,
+  title: c.title,
+  idle: `${c.assetBase}_idle.png`,
+  happy: `${c.assetBase}_happy.png`,
+  color: c.accentColor,
+}));
 
 const TITLE = ['H', 'E', 'R', 'O'];
 
@@ -184,7 +180,15 @@ export default function IntroScreen({ onFinish }) {
                       animate={{ scale: 1.05 }}
                       transition={{ duration: 1.6, ease: 'easeOut' }}
                     >
-                      <AssetImage src={c.src} variant="card" label={c.name} className="h-full w-full object-cover object-top" />
+                      <AssetImage
+                        src={c.happy}
+                        fallbackSrc={c.idle}
+                        variant="character"
+                        label={c.name}
+                        className="h-full w-full object-cover object-top"
+                        chibiAlign="center"
+                        chibiClassName="h-full w-full scale-[1.35]"
+                      />
                     </motion.div>
                     {/* light sweep */}
                     <motion.div
@@ -195,12 +199,13 @@ export default function IntroScreen({ onFinish }) {
                     />
                   </div>
                   <motion.div
-                    className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-2xl border-[3px] border-[#0f172a] bg-[#FBD000] px-4 py-1 font-game text-xl text-slate-950 shadow-[0_4px_0_#0f172a]"
+                    className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-2xl border-[3px] border-[#0f172a] bg-[#FBD000] px-4 py-1 text-center shadow-[0_4px_0_#0f172a]"
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.3 + i * 0.18, type: 'spring', stiffness: 500, damping: 15 }}
                   >
-                    {c.name}
+                    <div className="font-game text-xl leading-tight text-slate-950">{c.name}</div>
+                    <div className="text-[11px] font-black leading-tight text-slate-700">{c.title}</div>
                   </motion.div>
                 </motion.div>
               );
@@ -286,12 +291,12 @@ export default function IntroScreen({ onFinish }) {
                   transition={{ delay: 0.25 + i * 0.09, type: 'spring', stiffness: 260, damping: 18 }}
                 >
                   <motion.div
-                    animate={{ y: [0, -8, 0] }}
-                    transition={{ delay: 1 + i * 0.15, duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`${center ? 'h-36 w-36' : 'h-28 w-28'} rounded-t-[36px] overflow-hidden border-[4px] border-b-0 border-[#0f172a]`}
-                    style={{ backgroundColor: c.color }}
+                    animate={{ y: [0, -10, 0], rotate: [0, i % 2 ? 3 : -3, 0] }}
+                    transition={{ delay: 1 + i * 0.15, duration: 1.6 + (i % 3) * 0.3, repeat: Infinity, ease: 'easeInOut' }}
+                    className={`${center ? 'h-40 w-36' : 'h-32 w-28'} rounded-t-[36px] overflow-hidden border-[4px] border-b-0 border-[#0f172a]`}
+                    style={{ background: `radial-gradient(circle at 50% 40%, #ffffff 0%, ${c.color}66 75%)` }}
                   >
-                    <AssetImage src={c.src} variant="card" label={c.name} className="h-full w-full object-cover object-top" />
+                    <AssetImage src={c.idle} variant="character" label={c.name} className="h-full w-full object-cover object-top" />
                   </motion.div>
                 </motion.div>
               );

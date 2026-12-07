@@ -46,13 +46,14 @@ const DIFFICULTIES = [
 ];
 
 const CUSTOMER_LINES = {
-  minhyuk: (b) => `사장님! 멋진 블록 ${b}개만 딱 맞춰서 포장해 주세요!`,
+  hana: (b) => `깔깔! 블록 ${b}개로 웃음 성을 지을 거예요. 주세요!`,
   jiho: (b) => `와! 로켓 만들게 블록 ${b}개 주세요! 얼른 만들고 싶어요!`,
-  seoyeon: (b) => `인테리어용 블록 ${b}개가 필요해요. 부탁할게요!`,
-  shiba: (b) => `크흠, 보스 주문이다! 블록 ${b}개 멋지게 챙겨줘!`,
-  spider: (b) => `임무 출동 전! 하이테크 블록 ${b}개 빠르게 보급해 주세요!`,
-  darkknight: (b) => `어둠을 지킬 장비에 블록 ${b}개가 필요하다.`,
-  solar: (b) => `우주 사령부 특급 주문! 블록 ${b}개를 부탁하네, 히어로!`,
+  teacher: (b) => `칭찬 별 줄게요! 블록 ${b}개를 정확하게 부탁해요.`,
+  minhyuk: (b) => `사장님! 멋진 블록 ${b}개만 딱 맞춰서 포장해 주세요!`,
+  auntie: (b) => `어머, 사장님! 블록 ${b}개만 주세요. 대파는 덤이에요!`,
+  dad: (b) => `흐읍! 블록 ${b}개쯤이야 한 손으로 들고 갈게!`,
+  mom: (b) => `우리 아기 히어로! 블록 ${b}개 부탁해요. 고마워요!`,
+  spider: (b) => `거미줄 출동 전! 블록 ${b}개 빠르게 보급해 주세요!`,
 };
 
 const ROUND_SIZE = 5;
@@ -103,6 +104,7 @@ function VisualBlockPile({ count, unit }) {
 
 export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced, nextLabel }) {
   const shopLevel = useAcademyStore((s) => s.shopLevel);
+  const unlockedCharacters = useAcademyStore((s) => s.unlockedCharacters);
   const feverActive = useAcademyStore((s) => s.feverActive);
   const markTutorialSeen = useAcademyStore((s) => s.markTutorialSeen);
   const addReward = useAcademyStore((s) => s.addReward);
@@ -139,13 +141,11 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
 
   const currentShop = SHOP_LEVELS.find((s) => s.level === shopLevel) || SHOP_LEVELS[0];
 
-  const customerPool = useMemo(() => {
-    const unlocked = CHARACTERS.filter((c) => c.unlockLevel <= shopLevel);
-    const orderedIds = ['minhyuk', 'jiho', 'seoyeon', 'shiba', 'spider', 'darkknight', 'solar'];
-    return orderedIds
-      .map((id) => unlocked.find((c) => c.id === id))
-      .filter(Boolean);
-  }, [shopLevel]);
+  // Basic characters plus any special ones bought in the collection.
+  const customerPool = useMemo(
+    () => CHARACTERS.filter((c) => !c.isVip || unlockedCharacters.includes(c.id)),
+    [unlockedCharacters],
+  );
 
   const currentCustomer = customerPool[customerIndex % customerPool.length] || CHARACTERS[0];
   const required = getRequiredAction(round);
