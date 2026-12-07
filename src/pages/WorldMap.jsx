@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Castle, Flag, Lock, Play, Star } from 'lucide-react';
 import TopHud from '../components/TopHud';
 import AssetImage from '../components/AssetImage';
-import { MAP_NODE_COORDS, getWorldById } from '../data/academyData';
+import {
+  MAP_NODE_COORDS,
+  MAP_PAGE_SIZE,
+  getWorldById,
+  isStageUnlocked as isStageUnlockedIn,
+} from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick, playSoftHint } from '../utils/sound';
 import { prefetchGame } from '../games/loaders';
@@ -12,14 +17,14 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
   const world = getWorldById(worldId);
   const clearedStages = useAcademyStore((s) => s.clearedStages);
 
-  const isStageUnlocked = (idx) => {
-    if (idx === 0) return true;
-    const prevStage = world.stages[idx - 1];
-    return Boolean(clearedStages[prevStage.id]);
-  };
+  const isStageUnlocked = (idx) => isStageUnlockedIn(world, idx, clearedStages);
 
+  // The next thing to do: the first open game not cleared yet, else the first open stage.
   const getFrontierIndex = () => {
-    const firstUnclear = world.stages.findIndex((s, i) => isStageUnlocked(i) && !clearedStages[s.id]);
+    const open = (s, i) => isStageUnlocked(i) && !clearedStages[s.id];
+    const nextGame = world.stages.findIndex((s, i) => s.playable && open(s, i));
+    if (nextGame !== -1) return nextGame;
+    const firstUnclear = world.stages.findIndex(open);
     if (firstUnclear !== -1) return firstUnclear;
     return world.stages.length - 1;
   };
@@ -27,11 +32,30 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
   const [selectedIdx, setSelectedIdx] = useState(getFrontierIndex);
   const [lockNotice, setLockNotice] = useState(null);
 
+  // Worlds with more than 6 stages (수학: 1학기 · 2학기) show one page of 6 at a time.
+  const pageCount = Math.ceil(world.stages.length / MAP_PAGE_SIZE);
+  const [page, setPage] = useState(() => Math.floor(getFrontierIndex() / MAP_PAGE_SIZE));
+  const pageStart = page * MAP_PAGE_SIZE;
+  const pageStages = world.stages.slice(pageStart, pageStart + MAP_PAGE_SIZE);
+
   useEffect(() => {
-    setSelectedIdx(getFrontierIndex());
+    const frontier = getFrontierIndex();
+    setSelectedIdx(frontier);
+    setPage(Math.floor(frontier / MAP_PAGE_SIZE));
     setLockNotice(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldId, clearedStages]);
+
+  const goToPage = (nextPage) => {
+    if (nextPage === page) return;
+    playClick();
+    setLockNotice(null);
+    setPage(nextPage);
+    const start = nextPage * MAP_PAGE_SIZE;
+    const inPage = world.stages.slice(start, start + MAP_PAGE_SIZE);
+    const pick = inPage.findIndex((s, i) => isStageUnlocked(start + i) && !clearedStages[s.id]);
+    setSelectedIdx(start + Math.max(0, pick));
+  };
 
   const clearedCount = world.stages.filter((s) => Boolean(clearedStages[s.id])).length;
   const selectedStage = world.stages[selectedIdx] || world.stages[0];
@@ -46,7 +70,12 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
     const stage = world.stages[idx];
     if (!isStageUnlocked(idx) && !stage?.playable) {
       playSoftHint();
-      const prevCode = world.stages[idx - 1]?.code || '';
+      // Name the game that is actually blocking the road (stages under construction never block).
+      const blocker = world.stages
+        .slice(0, idx)
+        .reverse()
+        .find((s) => s.playable && !clearedStages[s.id]);
+      const prevCode = (blocker || world.stages[idx - 1])?.code || '';
       setLockNotice(`${prevCode} 스테이지를 먼저 깨야 열려요!`);
       return;
     }
@@ -83,6 +112,7 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
           <AssetImage
             src={world.mapAsset}
             variant="background"
+            quiet
             label={world.title}
             accentColor={world.nodeColor}
             className="w-full h-full object-cover"
@@ -97,9 +127,9 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 w-full h-full"
         >
-          {MAP_NODE_COORDS.slice(0, -1).map((from, idx) => {
+          {MAP_NODE_COORDS.slice(0, pageStages.length - 1).map((from, idx) => {
             const to = MAP_NODE_COORDS[idx + 1];
-            const segmentUnlocked = isStageUnlocked(idx + 1);
+            const segmentUnlocked = isStageUnlocked(pageStart + idx + 1);
             const midX = (from.x + to.x) / 2;
             const pathD = `M ${from.x} ${from.y} Q ${midX} ${idx % 2 === 0 ? 48 : 52} ${to.x} ${to.y}`;
 
@@ -151,9 +181,37 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
           )}
         </AnimatePresence>
 
-        {/* 6 Interactive 3D Stage Nodes */}
-        {world.stages.map((stage, idx) => {
-          const coord = MAP_NODE_COORDS[idx];
+        {/* Semester tabs (수학 월드: 1학기 · 2학기) */}
+        {pageCount > 1 && (
+          <div className="absolute top-3 left-3 z-30 flex gap-1.5 rounded-2xl bg-slate-900/80 p-1.5 shadow-[0_4px_0_#0f172a]">
+            {Array.from({ length: pageCount }, (_, p) => {
+              const start = p * MAP_PAGE_SIZE;
+              const stagesInPage = world.stages.slice(start, start + MAP_PAGE_SIZE);
+              const done = stagesInPage.filter((s) => clearedStages[s.id]).length;
+              const active = p === page;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => goToPage(p)}
+                  className={`min-h-[48px] min-w-[96px] rounded-xl border-[3px] border-slate-900 px-3 font-black cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                    active ? 'bg-[#FBD000] text-slate-950' : 'bg-[#FFFDF5] text-slate-600'
+                  }`}
+                >
+                  <span className="font-game text-base">{world.pageLabels?.[p] || `${p + 1}`}</span>
+                  <span className="text-[10px]">
+                    {done}/{stagesInPage.length} 클리어
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 6 Interactive 3D Stage Nodes (one page) */}
+        {pageStages.map((stage, pageIdx) => {
+          const idx = pageStart + pageIdx;
+          const coord = MAP_NODE_COORDS[pageIdx];
           const unlocked = isStageUnlocked(idx);
           const clearedInfo = clearedStages[stage.id];
           const isCleared = Boolean(clearedInfo);
@@ -257,6 +315,11 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
           </div>
 
           <div className="min-w-0">
+            {selectedStage.unit && (
+              <p className="text-[11px] md:text-xs font-black leading-none mb-1" style={{ color: world.nodeColor }}>
+                📘 {selectedStage.unit}
+              </p>
+            )}
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="font-game text-xl md:text-2xl text-slate-950 truncate">
                 {selectedStage.title}

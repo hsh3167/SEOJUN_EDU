@@ -38,6 +38,12 @@ export default function StagePreview({ worldId, stageId, onBackToMap, onOpenColl
             STAGE {stage.code} · {stage.subtitle}
           </span>
 
+          {stage.unit && (
+            <span className="text-sm font-black" style={{ color: world.nodeColor }}>
+              📘 {stage.unit}
+            </span>
+          )}
+
           <h1 className="text-2xl md:text-3xl font-black text-slate-950 tracking-tight">
             {stage.title}
           </h1>

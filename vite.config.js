@@ -86,7 +86,7 @@ export default defineConfig({
       manifest: {
         name: 'Hero Academy — 히어로 아카데미',
         short_name: '히어로 아카데미',
-        description: '초등 2학년 수학·과학 통합 탐구 웹툰 게임 앱',
+        description: '초등 2학년 수학·통합교과(나·자연·마을·세계) 웹툰 게임 앱',
         start_url: './',
         scope: './',
         display: 'standalone',

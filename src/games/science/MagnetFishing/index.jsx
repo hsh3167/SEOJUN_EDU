@@ -789,7 +789,7 @@ export default function MagnetFishing({ onBackHome, onGoNextStage, onOpenCollect
       {showTutorial && <FishingTutorial onSkip={() => setShowTutorial(false)} />}
 
       <TopHud
-        backLabel="2-1 과학 월드"
+        backLabel="2-1 자연 월드"
         onBack={onBackHome}
         onOpenCollection={onOpenCollection}
         centerSlot={

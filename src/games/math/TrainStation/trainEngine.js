@@ -1,5 +1,5 @@
 /**
- * Stage 1-4 「기차역 시계 & 길이」 pure logic.
+ * Stage 1-10 「기차역 시계 & 길이」 pure logic.
  * Each train = a clock task (set or read the departure time, 1-minute precision)
  * + a bridge task (lay cm/m rail pieces so they add up exactly to the gap).
  */

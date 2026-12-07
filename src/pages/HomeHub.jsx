@@ -26,7 +26,7 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
 
       <TopHud onOpenCollection={onOpenCollection} />
 
-      {/* Compact, Balanced 4-World Selection letting the bright sky breathe */}
+      {/* 6 worlds: 수학 + 통합교과 나·자연·마을·세계 + 보너스 역사 */}
       <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-center items-center px-6 py-4 gap-5">
         <div className="text-center shrink-0">
           <div className="hud-pill inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#FFE44D] to-[#FBD000] px-7 py-2">
@@ -38,7 +38,7 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:gap-5 max-w-4xl w-full mx-auto">
+        <div className="grid grid-cols-3 gap-3 md:gap-4 max-w-6xl w-full mx-auto">
           {WORLDS.map((world, idx) => {
             const clearedCount = world.stages.filter((s) => Boolean(clearedStages[s.id])).length;
             const worldStars = world.stages.reduce(
@@ -59,16 +59,17 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
                   playClick();
                   onSelectWorld(world.id);
                 }}
-                className={`mario-btn h-[138px] md:h-[158px] w-full rounded-3xl ${world.cardBg} ${world.cardShadow} px-4 md:px-5 py-3 flex items-center justify-between gap-3.5 text-left cursor-pointer relative overflow-hidden`}
+                className={`mario-btn h-[118px] md:h-[136px] w-full rounded-3xl ${world.cardBg} ${world.cardShadow} px-3 md:px-4 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer relative overflow-hidden`}
               >
                 {/* Glossy top sheen */}
                 <div className="gloss-shine pointer-events-none absolute inset-0" />
 
-                <div className="relative z-10 flex items-center gap-3.5 min-w-0 flex-1">
+                <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                   {/* Framed 3D Toy Icon Emblem */}
-                  <div className="relative h-20 w-20 md:h-24 md:w-24 shrink-0 rounded-2xl border-[3px] border-slate-900 bg-white shadow-[0_4px_0_#0f172a] overflow-hidden">
+                  <div className="relative h-16 w-16 md:h-20 md:w-20 shrink-0 rounded-2xl border-[3px] border-slate-900 bg-white shadow-[0_4px_0_#0f172a] overflow-hidden">
                     <AssetImage
                       src={world.iconAsset}
+                      emoji={world.iconEmoji}
                       variant="card"
                       label={world.title}
                       accentColor={world.nodeColor}
@@ -80,7 +81,7 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-game text-2xl md:text-[26px] text-white mario-text-outline truncate leading-tight">
+                    <h2 className="font-game text-xl md:text-[22px] text-white mario-text-outline truncate leading-tight">
                       {world.title}
                     </h2>
                     <p className="text-xs md:text-sm font-extrabold text-white/95 mt-0.5 truncate drop-shadow-sm">
@@ -88,7 +89,7 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
                     </p>
 
                     {/* Clean Mario progress bar + star badge */}
-                    <div className="mt-2 flex items-center gap-2 max-w-[210px]">
+                    <div className="mt-1.5 flex items-center gap-1.5 max-w-[200px]">
                       <div className="flex-1 h-3.5 rounded-full bg-slate-950/35 border-2 border-slate-900 overflow-hidden p-0.5">
                         <div
                           className="h-full rounded-full bg-[#FBD000] transition-all"
@@ -106,7 +107,7 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
                   </div>
                 </div>
 
-                <div className="relative z-10 h-11 w-11 shrink-0 rounded-2xl bg-[#FFFDF5] border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                <div className="relative z-10 h-10 w-10 shrink-0 rounded-2xl bg-[#FFFDF5] border-[3px] border-slate-900 hidden xl:flex items-center justify-center shadow-[0_3px_0_#0f172a]">
                   <ChevronRight className="w-6 h-6 text-slate-950 stroke-[3]" />
                 </div>
               </motion.button>

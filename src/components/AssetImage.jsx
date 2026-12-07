@@ -26,6 +26,8 @@ export default function AssetImage({
   locked = false,
   className = '',
   imgClassName = '',
+  emoji, // shown big instead of the placeholder card while the art is missing
+  quiet = false, // render an empty layer while the art is missing (e.g. map backgrounds)
 }) {
   const [erroredSrc, setErroredSrc] = useState(null);
 
@@ -58,6 +60,20 @@ export default function AssetImage({
         onError={() => setErroredSrc(resolvedRel)}
         className={`${variant === 'character' ? 'object-contain' : 'object-cover'} select-none ${className} ${imgClassName}`}
       />
+    );
+  }
+
+  if (quiet) return <div className={className} aria-hidden="true" />;
+
+  if (emoji) {
+    return (
+      <div
+        className={`flex items-center justify-center ${className}`}
+        style={{ background: `radial-gradient(circle at 35% 30%, #ffffff, ${accentColor}55)` }}
+        aria-label={label}
+      >
+        <span className="text-[2.6rem] md:text-[3.2rem] leading-none drop-shadow">{emoji}</span>
+      </div>
     );
   }
 

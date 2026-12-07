@@ -243,7 +243,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
         <section className="col-span-6 mario-card rounded-3xl bg-[#FFFDF5] p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-[#049CD8] text-white border-2 border-slate-900 px-3.5 py-1 text-xs font-black">
-              STAGE 1-2 · 세로셈 마스터 ({MODES.find((m) => m.id === mode)?.desc}) ·{' '}
+              STAGE 1-3 · 세로셈 마스터 ({MODES.find((m) => m.id === mode)?.desc}) ·{' '}
               {Math.min(questionIndex + 1, ROUND_TOTAL)}/{ROUND_TOTAL}
             </span>
             {mode === 'boss' && (
@@ -561,7 +561,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#22B14C] text-white px-3 py-0.5 text-xs font-black mb-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  STAGE 1-2 클리어!
+                  STAGE 1-3 클리어!
                 </div>
                 <h2 className="font-game text-3xl text-slate-950">세로셈 마스터 등극!!</h2>
                 <p className="text-sm font-bold text-slate-600 mt-1">
@@ -606,7 +606,7 @@ export default function SubtractionMaster({ onBackHome, onGoNextStage, onOpenCol
                     className="mario-btn flex-1 min-h-[56px] rounded-2xl bg-[#22B14C] text-white font-black flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4 text-[#FBD000]" />
-                    <span className="font-game text-base">1-3 우주선! ▶</span>
+                    <span className="font-game text-base">1-6 우주선! ▶</span>
                   </button>
                 )}
                 <button

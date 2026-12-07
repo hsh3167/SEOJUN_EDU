@@ -704,7 +704,7 @@ export default function MagnetRace({ onBackHome, onOpenCollection }) {
       {showTutorial && <RaceTutorial onSkip={() => setShowTutorial(false)} />}
 
       <TopHud
-        backLabel="2-2 과학 월드"
+        backLabel="2-2 자연 월드"
         onBack={onBackHome}
         onOpenCollection={onOpenCollection}
         centerSlot={
@@ -916,7 +916,7 @@ export default function MagnetRace({ onBackHome, onOpenCollection }) {
                     1등 결승선 통과! 🏆
                   </h2>
                   <p className="text-base font-extrabold text-slate-700">
-                    인력과 척력을 완벽히 다뤄 라이벌 카를 이기고 과학 월드 2-2를 정복했어요!
+                    인력과 척력을 완벽히 다뤄 라이벌 카를 이기고 자연 월드 2-2를 정복했어요!
                   </p>
                   <div className="flex flex-wrap gap-3 justify-center w-full mt-1">
                     {difficulty !== 'challenge' && (
@@ -941,7 +941,7 @@ export default function MagnetRace({ onBackHome, onOpenCollection }) {
                       }}
                       className="mario-btn min-w-[170px] min-h-[56px] px-6 rounded-2xl bg-[#22B14C] text-white font-game text-lg cursor-pointer"
                     >
-                      과학 월드로! ▶
+                      자연 월드로! ▶
                     </button>
                   </div>
                 </>

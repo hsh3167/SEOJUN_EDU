@@ -781,7 +781,7 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
                 </div>
                 <h2 className="font-game text-3xl text-slate-950">오늘 장사 대성공!!</h2>
                 <p className="text-sm font-bold text-slate-600 mt-1">
-                  5명의 손님을 모두 도와주어 수학 월드의 다음 스테이지(1-2)가 열렸어요!
+                  5명의 손님을 모두 도와주어 수학 월드의 다음 스테이지가 열렸어요!
                 </p>
               </div>
 
@@ -796,7 +796,7 @@ export default function BlockTycoon({ onBackHome, onOpenCollection, onGoAdvanced
                     className="mario-btn w-full min-h-[56px] rounded-2xl bg-[#E52521] text-white font-black text-base flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Flame className="w-5 h-5 text-[#FBD000] fill-[#FBD000]" />
-                    <span className="font-game text-lg">심화 1-2 (세로셈 마스터) 도전!</span>
+                    <span className="font-game text-lg">심화 1-3 (세로셈 마스터) 도전!</span>
                   </button>
                 )}
 

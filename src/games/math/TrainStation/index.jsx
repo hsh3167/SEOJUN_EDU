@@ -379,7 +379,7 @@ export default function TrainStation({ onBackHome, onOpenCollection }) {
           <div className="flex items-center gap-2">
             <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-3 py-1 flex items-center gap-1.5">
               <TrainFront className="w-4 h-4 text-[#E52521]" />
-              <span className="font-game text-sm md:text-base text-slate-950">1-4 기차역</span>
+              <span className="font-game text-sm md:text-base text-slate-950">1-10 기차역</span>
             </div>
             <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-2.5 py-1 flex items-center gap-0.5" aria-label={`남은 하트 ${hearts}개`}>
               {Array.from({ length: MAX_HEARTS }).map((_, i) => (

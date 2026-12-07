@@ -16,7 +16,7 @@ import { playClick, playCoin, playSuccess } from '../../../utils/sound';
 const TOTAL_STEPS = 5; // 0..2: 1부 수학 원리, 3..4: 2부 게임 방법
 
 /**
- * 2-Part Visual Tutorial for Math Stage 1-3 (우주선 연료 채우기):
+ * 2-Part Visual Tutorial for Math Stage 1-6 (우주선 연료 채우기):
  * Part 1 (Steps 1-3): Grouping concept, 9x = 10x - x trick, Commutative & Missing-factor
  * Part 2 (Steps 4-5): Arcade Shooter Controls & Boss/Mission Overview
  */

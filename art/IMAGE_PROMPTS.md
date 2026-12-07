@@ -87,3 +87,21 @@ layered green mountains in the distance, a tiny countryside town far away,
 horizon in the lower third, no foreground objects, no train, no rails, no people,
 no text, 21:9 ultra-wide
 ```
+
+---
+
+## 4. 새 월드 아이콘·지도 (나 월드, 마을 월드) — `art/originals/worlds/`
+
+없으면 아이콘은 이모지(🧒, 🏘️), 지도는 하늘색 그라데이션으로 나옵니다. 기존 `icon_math`, `map_math`와 같은 **3D 장난감 디오라마 풍**으로 맞추세요.
+
+공통 (아이콘): `Glossy 3D toy-like game world icon, bright saturated colors, soft studio lighting, centered single object on a light background, square 1:1, no text`
+공통 (지도): `Bird's-eye view 3D toy diorama island floating on a sparkling blue sea, bright cheerful game overworld map, open flat areas for six stage markers along a winding path, 16:10 landscape, no text, no people`
+
+| 파일명 | 프롬프트 (앞부분) + 공통 |
+| :-- | :-- |
+| `icon_me.png` | A cheerful child hero emblem: a smiling kid face badge with a heart and a small growth-chart ruler, pink and gold, |
+| `map_me.png` | Pink-themed island with a giant friendly body-explorer lab, a mood-weather tower with sun and rain clouds, a healthy-food garden, a photo-album house, and a castle with a star on top, |
+| `icon_town.png` | A tiny 3D village block with a school, fire station and traffic light, purple roofs, |
+| `map_town.png` | Purple-roofed toy town island with a school, hospital, fire station, bakery, library, playground, crosswalks with traffic lights, and a clock-tower castle, |
+
+> 세계 월드는 기존 `icon_world_history` / `map_world_history` 그림을 그대로 씁니다.

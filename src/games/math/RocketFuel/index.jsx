@@ -184,7 +184,7 @@ function drawSpaceBoss(ctx, x, y, hp, maxHp, flashTimer, time) {
 }
 
 /**
- * Math Stage 1-3: 60fps Space Meteor Blaster (9x Table & Grouping Mastery).
+ * Math Stage 1-6: 60fps Space Meteor Blaster (9x Table & Grouping Mastery).
  */
 export default function RocketFuel({ onBackHome, onOpenCollection }) {
   const { addReward, resetCombo, completeStage, feverActive } = useAcademyStore();
@@ -938,7 +938,7 @@ export default function RocketFuel({ onBackHome, onOpenCollection }) {
       {showTutorial && <RocketTutorial onSkip={() => setShowTutorial(false)} />}
 
       <TopHud
-        backLabel="1-3 수학 월드"
+        backLabel="1-6 수학 월드"
         onBack={() => {
           resetCombo();
           onBackHome();
@@ -949,7 +949,7 @@ export default function RocketFuel({ onBackHome, onOpenCollection }) {
             <div className="hud-pill rounded-2xl bg-[#FFFDF5] px-3 py-1 flex items-center gap-1.5">
               <Rocket className="w-4 h-4 text-[#E52521]" />
               <span className="font-game text-sm md:text-base text-slate-950">
-                1-3 우주선 연료 채우기
+                1-6 우주선 연료 채우기
               </span>
             </div>
 

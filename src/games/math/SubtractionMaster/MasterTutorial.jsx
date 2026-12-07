@@ -21,7 +21,7 @@ import { playBreak, playClick, playSuccess } from '../../../utils/sound';
 const TOTAL_STEPS = 7; // 0..2: 수학 비법, 3..6: 게임 방법 (4단계)
 
 /**
- * 2-Part Visual Tutorial for Stage 1-2 (세로셈 마스터):
+ * 2-Part Visual Tutorial for Stage 1-3 (세로셈 마스터):
  * Part 1 (Steps 1-3): Genuine Math Secrets (Right-to-left, 10-Frame 14-8, Reverse Check)
  * Part 2 (Steps 4-7): Detailed Visual & Motion Game Guide (minimal text)
  */

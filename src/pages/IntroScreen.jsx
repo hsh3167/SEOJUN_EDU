@@ -214,26 +214,26 @@ export default function IntroScreen({ onFinish }) {
         {stage === 3 && (
           <motion.div key="worlds" className="absolute inset-0 flex items-center justify-center" exit={{ opacity: 0 }}>
             {WORLDS.map((w, i) => {
-              const angle = (i / WORLDS.length) * Math.PI * 2 - Math.PI / 4;
+              const angle = (i / WORLDS.length) * Math.PI * 2; // 6 worlds: left/right + 4 corners
               return (
                 <motion.div
                   key={w.id}
-                  className="absolute h-32 w-32 md:h-40 md:w-40 rounded-3xl border-[5px] border-[#0f172a] bg-white overflow-hidden shadow-[0_8px_0_#0f172a]"
+                  className="absolute h-24 w-24 md:h-32 md:w-32 rounded-3xl border-[5px] border-[#0f172a] bg-white overflow-hidden shadow-[0_8px_0_#0f172a]"
                   initial={{ x: 0, y: 0, scale: 0, rotate: -180 }}
-                  animate={{ x: Math.cos(angle) * 230, y: Math.sin(angle) * 150, scale: 1, rotate: 0 }}
+                  animate={{ x: Math.cos(angle) * 330, y: Math.sin(angle) * 175, scale: 1, rotate: 0 }}
                   transition={{ delay: i * 0.08, type: 'spring', stiffness: 300, damping: 16 }}
                 >
-                  <AssetImage src={w.iconAsset} variant="card" label={w.title} className="h-full w-full object-cover" />
+                  <AssetImage src={w.iconAsset} emoji={w.iconEmoji} accentColor={w.nodeColor} variant="card" label={w.title} className="h-full w-full object-cover" />
                 </motion.div>
               );
             })}
             <motion.div
-              className="font-game text-4xl md:text-5xl text-white mario-text-outline"
+              className="font-game text-3xl md:text-4xl text-white mario-text-outline whitespace-nowrap"
               initial={{ scale: 0 }}
               animate={{ scale: [0, 1.3, 1] }}
               transition={{ duration: 0.4 }}
             >
-              수학 · 과학 · 역사!
+              수학 · 나 · 자연 · 마을 · 세계!
             </motion.div>
           </motion.div>
         )}
@@ -254,7 +254,7 @@ export default function IntroScreen({ onFinish }) {
             </div>
             <div className="leading-none">
               <div className="font-game text-5xl md:text-6xl text-slate-950">히어로 아카데미</div>
-              <div className="mt-2 font-game text-lg md:text-xl text-[#E52521]">수학 · 과학 대모험!</div>
+              <div className="mt-2 font-game text-lg md:text-xl text-[#E52521]">2학년 수학 · 통합 대모험!</div>
             </div>
           </motion.div>
 
