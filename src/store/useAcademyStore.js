@@ -7,6 +7,7 @@ import {
   WORLDS,
   getTodayKey,
 } from '../data/academyData';
+import { CASTLE_PIECES_BY_ID, getCurrentEra, getPieceStatus } from '../data/castleData';
 
 const INITIAL_UNLOCKED_CHARACTERS = CHARACTERS.filter((c) => c.unlockLevel <= 1).map((c) => c.id);
 
@@ -33,6 +34,7 @@ export const useAcademyStore = create(
       dailyMissions: createFreshMissions(),
       todayCompletedCount: 0,
       totalServed: 0,
+      castleBuilt: [],
 
       checkDailyReset: () => {
         const today = getTodayKey();
@@ -177,6 +179,30 @@ export const useAcademyStore = create(
         return { upgraded: true, newLevel, newlyUnlocked };
       },
 
+      /**
+       * 내 성 짓기: spends coins & stars on one castle piece.
+       * Returns { ok, state, missing, piece, eraCompleted } — eraCompleted is the
+       * era id this piece just finished (for the big celebration), else null.
+       */
+      buildCastlePiece: (pieceId) => {
+        const state = get();
+        const piece = CASTLE_PIECES_BY_ID[pieceId];
+        if (!piece) return { ok: false, state: 'missing' };
+        const castleBuilt = Array.isArray(state.castleBuilt) ? state.castleBuilt : [];
+        const status = getPieceStatus(piece, { coins: state.coins, stars: state.stars, castleBuilt });
+        if (status.state !== 'ready') return { ok: false, piece, ...status };
+
+        const eraBefore = getCurrentEra(castleBuilt);
+        const nextBuilt = [...castleBuilt, piece.id];
+        set({
+          coins: state.coins - piece.coins,
+          stars: state.stars - piece.stars,
+          castleBuilt: nextBuilt,
+        });
+        const eraAfter = getCurrentEra(nextBuilt);
+        return { ok: true, piece, eraCompleted: eraAfter > eraBefore ? eraBefore : null };
+      },
+
       unlockCharacter: (characterId) => {
         const state = get();
         if (state.unlockedCharacters.includes(characterId)) return;
@@ -191,12 +217,17 @@ export const useAcademyStore = create(
     }),
     {
       name: 'hero-academy-v1',
-      version: 2,
-      migrate: (persistedState) => ({
-        clearedStages: {},
-        seenTutorials: {},
-        ...(persistedState && typeof persistedState === 'object' ? persistedState : {}),
-      }),
+      version: 3,
+      // v3 adds the castle (castleBuilt). Older saves keep every coin, star and cleared stage.
+      migrate: (persistedState) => {
+        const prev = persistedState && typeof persistedState === 'object' ? persistedState : {};
+        return {
+          clearedStages: {},
+          seenTutorials: {},
+          ...prev,
+          castleBuilt: Array.isArray(prev.castleBuilt) ? prev.castleBuilt : [],
+        };
+      },
     },
   ),
 );

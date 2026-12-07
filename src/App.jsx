@@ -6,6 +6,7 @@ import WorldMap from './pages/WorldMap';
 import StagePreview from './pages/StagePreview';
 import CollectionModal from './pages/CollectionModal';
 import IntroScreen from './pages/IntroScreen';
+import CastleBuilder from './pages/CastleBuilder';
 import FxCanvas from './components/FxCanvas';
 import LoadingScreen from './components/LoadingScreen';
 import { WORLDS } from './data/academyData';
@@ -114,7 +115,21 @@ export default function App() {
             <HomeHub
               onSelectWorld={(worldId) => setRoute({ view: 'world', worldId, stageId: null })}
               onOpenCollection={openCollection}
+              onOpenCastle={() => setRoute({ view: 'castle', worldId: route.worldId, stageId: null })}
             />
+          </motion.div>
+        )}
+
+        {route.view === 'castle' && (
+          <motion.div
+            key="castle"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.2 }}
+            className="h-full w-full"
+          >
+            <CastleBuilder onBackHome={() => setRoute({ view: 'home', worldId: route.worldId, stageId: null })} />
           </motion.div>
         )}
 

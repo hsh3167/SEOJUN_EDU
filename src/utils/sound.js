@@ -169,3 +169,20 @@ export function playFanfare() {
     playTone({ freq: n / 2, duration: 0.16, type: 'square', gain: 0.04, delay: times[idx] });
   });
 }
+
+/* ---------------- 내 성 짓기 (castle builder) ---------------- */
+
+/** One hammer knock "뚝!" while a castle piece is being built. */
+export function playHammer(delay = 0) {
+  playTone({ freq: 340, endFreq: 150, duration: 0.07, type: 'square', gain: 0.08, delay });
+  playNoise({ duration: 0.06, gain: 0.11, filterFreq: 2200, q: 1.6, delay });
+}
+
+/** Piece drops into place: low thump + bright rising chime. */
+export function playBuildDone() {
+  playTone({ freq: 160, endFreq: 70, duration: 0.25, type: 'sine', gain: 0.22 });
+  playNoise({ duration: 0.22, gain: 0.08, filterFreq: 700, q: 0.7, sweepTo: 250 });
+  [659.25, 783.99, 987.77, 1318.51].forEach((n, idx) => {
+    playTone({ freq: n, duration: 0.16, type: 'triangle', gain: 0.12, delay: 0.12 + idx * 0.07 });
+  });
+}

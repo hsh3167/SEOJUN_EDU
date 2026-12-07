@@ -6,8 +6,9 @@ import DailyMissionBar from '../components/DailyMissionBar';
 import { WORLDS } from '../data/academyData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick } from '../utils/sound';
+import CastleHomeButton from '../components/CastleHomeButton';
 
-export default function HomeHub({ onSelectWorld, onOpenCollection }) {
+export default function HomeHub({ onSelectWorld, onOpenCollection, onOpenCastle }) {
   const clearedStages = useAcademyStore((s) => s.clearedStages);
 
   return (
@@ -115,7 +116,12 @@ export default function HomeHub({ onSelectWorld, onOpenCollection }) {
           })}
         </div>
 
-        <DailyMissionBar />
+        <div className="w-full max-w-6xl mx-auto flex items-stretch gap-3 shrink-0">
+          <CastleHomeButton onOpen={onOpenCastle} />
+          <div className="flex-1 min-w-0 flex items-center">
+            <DailyMissionBar />
+          </div>
+        </div>
       </main>
     </div>
   );
