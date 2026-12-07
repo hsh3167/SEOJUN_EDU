@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Coins, Lock, Star } from 'lucide-react';
 import TopHud from '../components/TopHud';
 import CastleScene from '../components/CastleScene';
+import CastleView from '../components/CastleView';
 import { fxBus } from '../components/FxCanvas';
 import {
   CASTLE_ERAS,
@@ -97,6 +98,7 @@ export default function CastleBuilder({ onBackHome }) {
   const [celebrate, setCelebrate] = useState(null);
   const busyRef = useRef(false);
   const svgRef = useRef(null);
+  const sceneRef = useRef(null);
   const listRef = useRef(null);
   const timersRef = useRef([]);
 
@@ -143,7 +145,12 @@ export default function CastleBuilder({ onBackHome }) {
   const toScreen = (anchor) => {
     const svg = svgRef.current;
     const ctm = svg?.getScreenCTM?.();
-    if (!svg || !ctm) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    if (!svg || !ctm) {
+      // Painted picture: the anchor maps proportionally onto the scene box.
+      const box = sceneRef.current?.getBoundingClientRect();
+      if (!box) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      return { x: box.left + (anchor.x / 960) * box.width, y: box.top + (anchor.y / 540) * box.height };
+    }
     const pt = svg.createSVGPoint();
     pt.x = anchor.x;
     pt.y = anchor.y;
@@ -169,8 +176,8 @@ export default function CastleBuilder({ onBackHome }) {
     }
     if (status.state === 'needs') {
       playSoftHint();
-      showToast(`👉 ${piece.needLine}`);
-      speak(piece.needLine);
+      showToast(`👉 ${status.line}`);
+      speak(status.line);
       return;
     }
     if (status.state === 'noCoins' || status.state === 'noStars') {
@@ -250,9 +257,12 @@ export default function CastleBuilder({ onBackHome }) {
 
       <main className="relative z-10 flex-1 min-h-0 flex gap-3 px-4 pb-4">
         {/* ── Castle scene ── */}
-        <section className="mario-card relative flex-1 min-w-0 rounded-3xl overflow-hidden bg-gradient-to-b from-[#5fb8ff] to-[#c9efff]">
-          <CastleScene
-            ref={svgRef}
+        <section
+          ref={sceneRef}
+          className="mario-card relative flex-1 min-w-0 rounded-3xl overflow-hidden bg-gradient-to-b from-[#3a78bb] to-[#e9e4cf]"
+        >
+          <CastleView
+            svgRef={svgRef}
             built={castleBuilt}
             hiddenId={hiddenId}
             dropId={dropId}
@@ -355,7 +365,7 @@ export default function CastleBuilder({ onBackHome }) {
                                 <Check className="w-4 h-4 stroke-[3]" /> 지었어요
                               </span>
                             ) : st === 'needs' ? (
-                              <span className="block text-xs font-bold text-slate-500 truncate">{piece.needLine}</span>
+                              <span className="block text-xs font-bold text-slate-500 truncate">{statuses[piece.id].line}</span>
                             ) : (
                               <span className="mt-0.5 flex items-center gap-1.5">
                                 <CostChip

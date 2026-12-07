@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import CastleScene from './CastleScene';
+import CastleView from './CastleView';
 import { CASTLE_PIECES, getCastleTitle, getPieceStatus } from '../data/castleData';
 import { useAcademyStore } from '../store/useAcademyStore';
 import { playClick } from '../utils/sound';
@@ -25,7 +25,7 @@ export default function CastleHomeButton({ onOpen }) {
     >
       <div className="gloss-shine pointer-events-none absolute inset-0 rounded-3xl" />
       <div className="relative h-[60px] w-[96px] shrink-0 rounded-2xl border-[3px] border-slate-900 overflow-hidden bg-gradient-to-b from-[#5fb8ff] to-[#c9efff]">
-        <CastleScene built={castleBuilt} mini className="absolute inset-0 w-full h-full" />
+        <CastleView built={castleBuilt} mini className="absolute inset-0 w-full h-full" />
       </div>
       <div className="relative min-w-0 flex-1 leading-tight">
         <div className="font-game text-xl text-white mario-text-outline">🏰 내 성 짓기</div>

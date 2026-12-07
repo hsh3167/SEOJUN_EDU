@@ -19,6 +19,8 @@ const RULES = [
   [(p) => /^worlds\/icon_/.test(p), { width: 384, height: 384, quality: 82 }],
   [(p) => /^characters\//.test(p), { width: 900, height: 1100, quality: 84 }],
   [(p) => /^(games|intro)\/.*(sprite|obj|item)/.test(p), { width: 640, height: 640, quality: 84 }],
+  // 22 castle build steps: keep each one light (~100KB) since all are precached.
+  [(p) => /^castle\//.test(p), { width: 1440, height: 900, quality: 76 }],
   [() => true, { width: 1600, height: 1000, quality: 80 }], // backgrounds, maps, scenes
 ];
 
