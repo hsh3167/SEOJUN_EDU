@@ -43,7 +43,6 @@ export default function App() {
       'worlds/home_sky_bg.jpg',
       ...WORLDS.map((w) => w.iconAsset),
       ...WORLDS.map((w) => w.mapAsset),
-      'characters/hero_avatar.jpg',
     ]);
   }, [checkDailyReset]);
 

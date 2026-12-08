@@ -232,13 +232,17 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
                   transition={{ repeat: Infinity, duration: 1.15 }}
                   className="mb-1.5 flex flex-col items-center"
                 >
-                  <div className="h-12 w-12 rounded-full border-[3px] border-slate-900 bg-[#FBD000] shadow-[0_4px_0_#0f172a] overflow-hidden p-0.5">
+                  <div className="relative h-12 w-12 rounded-full border-[3px] border-slate-900 bg-[#FBD000] shadow-[0_4px_0_#0f172a] overflow-hidden">
+                    {/* The player's badge: Jiho's face (code-drawn until painted art arrives). */}
                     <AssetImage
-                      src="characters/hero_avatar.jpg"
+                      src="characters/jiho_happy.png"
+                      fallbackSrc="characters/jiho_idle.png"
                       variant="card"
                       label="히어로"
                       accentColor="#E52521"
-                      className="w-full h-full rounded-full object-cover"
+                      className="w-full h-full rounded-full object-cover object-top"
+                      chibiClassName="absolute left-1/2 top-0 w-[170%] max-w-none h-auto -translate-x-1/2"
+                      chibiAlign="center"
                     />
                   </div>
                 </motion.div>
