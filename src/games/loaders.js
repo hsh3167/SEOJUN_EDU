@@ -51,6 +51,13 @@ export const gameLoaders = {
   'climate-trek': () => import('./arcade/world/ClimateTrek'),
   'treasure-dig': () => import('./arcade/world/TreasureDig'),
   'earth-boss': () => import('./arcade/world/EarthBoss'),
+  // Dedicated arcade games for the Korean history world.
+  'dangun-cave': () => import('./arcade/history/DangunCave'),
+  'three-kingdoms': () => import('./arcade/history/ThreeKingdoms'),
+  'goryeo-workshop': () => import('./arcade/history/GoryeoWorkshop'),
+  'hangul-lab': () => import('./arcade/history/HangulLab'),
+  'turtle-ship': () => import('./arcade/history/TurtleShip'),
+  'korea-boss': () => import('./arcade/history/KoreaBoss'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),
