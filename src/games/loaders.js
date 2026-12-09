@@ -37,6 +37,13 @@ export const gameLoaders = {
   'growth-album': () => import('./arcade/me/GrowthAlbum'),
   'safe-me': () => import('./arcade/me/SafeMe'),
   'me-boss': () => import('./arcade/me/MeBoss'),
+  // Dedicated arcade games for the town world.
+  'town-map': () => import('./arcade/town/TownMap'),
+  'job-day': () => import('./arcade/town/JobDay'),
+  'town-fixer': () => import('./arcade/town/TownFixer'),
+  'crosswalk': () => import('./arcade/town/CrossWalk'),
+  'facility-tour': () => import('./arcade/town/FacilityTour'),
+  'lost-boss': () => import('./arcade/town/LostBoss'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),

@@ -534,7 +534,7 @@ export const WORLDS = [
         subtitle: '마을 시설과 지도',
         description: '학교·병원·소방서·시장을 지도에 놓아 우리 마을을 완성해요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'town-map',
       },
       {
         id: 'town-2',
@@ -543,7 +543,7 @@ export const WORLDS = [
         subtitle: '여러 가지 직업과 하는 일',
         description: '소방관·의사·제빵사·택배 기사가 되어 마을의 하루를 도와요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'job-day',
       },
       {
         id: 'town-3',
@@ -552,7 +552,7 @@ export const WORLDS = [
         subtitle: '마을에 필요한 것 찾기',
         description: '마을에 부족한 것을 찾아 쉼터·꽃길·놀이터로 더 좋은 마을을 만들어요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'town-fixer',
       },
       {
         id: 'town-4',
@@ -561,7 +561,7 @@ export const WORLDS = [
         subtitle: '신호등 · 횡단보도 · 차 조심',
         description: '신호를 지키고 좌우를 살피며 안전하게 길을 건너요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'crosswalk',
       },
       {
         id: 'town-5',
@@ -570,7 +570,7 @@ export const WORLDS = [
         subtitle: '놀이터 · 도서관 · 엘리베이터',
         description: '마을 시설을 안전하게 쓰는 방법을 골라 친구들을 지켜요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'facility-tour',
       },
       {
         id: 'town-6',
@@ -579,7 +579,7 @@ export const WORLDS = [
         subtitle: '멈추기 · 도움 요청하기',
         description: '길을 잃었을 때 할 일을 기억하고 친구를 집까지 데려다줘요!',
         playable: true,
-        gameId: 'quest-town',
+        gameId: 'lost-boss',
         isBoss: true,
       },
     ],
