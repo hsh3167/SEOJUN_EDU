@@ -30,6 +30,13 @@ export const gameLoaders = {
   'animal-safari': () => import('./arcade/nature/AnimalSafari'),
   'float-lab': () => import('./arcade/nature/FloatLab'),
   'season-boss': () => import('./arcade/nature/SeasonBoss'),
+  // Dedicated arcade games for the me world.
+  'xray-body': () => import('./arcade/me/XrayBody'),
+  'mood-weather': () => import('./arcade/me/MoodForecast'),
+  'habit-day': () => import('./arcade/me/HabitDay'),
+  'growth-album': () => import('./arcade/me/GrowthAlbum'),
+  'safe-me': () => import('./arcade/me/SafeMe'),
+  'me-boss': () => import('./arcade/me/MeBoss'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),

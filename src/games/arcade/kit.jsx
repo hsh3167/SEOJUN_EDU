@@ -115,3 +115,57 @@ export function readKo(n) {
   }
   return s + d[r] || '영';
 }
+
+/** Boss portrait with HP bar and an attack-charge bar (charge counts down). */
+export function BossBar({ face, name, hp, max, charge, chargeMax, anim, chargeLabel = '⚡ 보스 공격 준비' }) {
+  return (
+    <div className="flex items-center gap-3">
+      <motion.div
+        animate={anim === 'hit' ? { x: [0, 14, -14, 8, 0], filter: ['brightness(1)', 'brightness(2.5)', 'brightness(1)'] } : anim === 'hurt' ? { scale: [1, 1.3, 1] } : { y: [0, -6, 0] }}
+        transition={anim ? { duration: 0.5 } : { duration: 2, repeat: Infinity }}
+        className="text-6xl md:text-7xl"
+      >
+        {face}
+      </motion.div>
+      <div className="flex-1">
+        <div className="flex items-center justify-between text-white font-black text-sm">
+          <span>{name}</span>
+          <span>
+            HP {hp} / {max}
+          </span>
+        </div>
+        <div className="h-5 rounded-full border-[3px] border-slate-900 bg-slate-700 overflow-hidden">
+          <motion.div className="h-full bg-gradient-to-r from-red-500 to-orange-400" animate={{ width: `${(hp / max) * 100}%` }} />
+        </div>
+        {chargeMax ? (
+          <div className="mt-1 flex items-center gap-2 text-xs font-black text-amber-200">
+            {chargeLabel}
+            <div className="flex-1 h-2.5 rounded-full bg-slate-700 overflow-hidden">
+              <div className="h-full bg-amber-400 transition-[width] duration-100" style={{ width: `${(1 - charge / chargeMax) * 100}%` }} />
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Answer buttons; options in `bad` are greyed out after a wrong pick. */
+export function OptionGrid({ opts, bad = [], onPick, cols = 3, className = '', big = false }) {
+  const colCls = cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'grid-cols-2 md:grid-cols-4' : 'md:grid-cols-3';
+  return (
+    <div className={`grid gap-2 ${colCls} ${className}`}>
+      {opts.map((o) => (
+        <button
+          key={o}
+          type="button"
+          onClick={(e) => onPick(o, e)}
+          className={`mario-btn ${big ? 'min-h-[76px] font-game text-xl md:text-2xl' : 'min-h-[60px] text-base md:text-lg font-black'} rounded-2xl px-3 leading-snug cursor-pointer
+            ${bad.includes(o) ? 'bg-slate-300 text-slate-500' : 'bg-white text-slate-900'}`}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -240,8 +240,7 @@ function SafariGame({ api }) {
                 className="absolute h-[19%] min-h-[48px] aspect-square flex items-center justify-center cursor-pointer"
                 style={{
                   top: `${a.top}%`,
-                  animation: `safari-run ${a.dur}s linear ${a.delay}s infinite ${a.dir}`,
-                  animationPlayState: got ? 'paused' : 'running',
+                  animation: `safari-run ${a.dur}s linear ${a.delay}s infinite ${a.dir} ${got ? 'paused' : 'running'}`,
                 }}
               >
                 <span className={`text-5xl md:text-6xl ${a.dir === 'normal' ? '-scale-x-100' : ''} inline-block`}>{a.icon}</span>

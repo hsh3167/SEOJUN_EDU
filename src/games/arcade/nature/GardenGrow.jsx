@@ -10,7 +10,7 @@ import { playClick, playUpgrade } from '../../../utils/sound';
 const PLANT_STEPS = [
   ['🟫', '화분에 흙 담기'],
   ['👆', '손가락으로 구멍 파기'],
-  ['🫘', '씨앗 넣기'],
+  ['🌰', '씨앗 넣기'],
   ['🤲', '흙 덮기'],
 ];
 
@@ -40,7 +40,7 @@ const TOOLS = [
 
 function PlantView({ stage, crop, need, wilt }) {
   const body = [
-    <span key="s" className="text-5xl">🫘</span>,
+    <span key="s" className="text-5xl">🌰</span>,
     <span key="sp" className="text-6xl">🌱</span>,
     <span key="st" className="text-7xl">🌿</span>,
     <span key="f" className="text-7xl">{crop.flower}</span>,
@@ -178,7 +178,7 @@ function GardenGame({ api }) {
               : '먹는 부분을 골라 수확해요'
         }
       >
-        {phase === 'plant' ? '🪴 순서대로 씨앗을 심어요!' : phase === 'grow' ? `🌱 ${NEEDS[need]?.label || ''}` : `🧺 ${crop.name} 수확!`}
+        {phase === 'plant' ? '🌷 순서대로 씨앗을 심어요!' : phase === 'grow' ? `🌱 ${NEEDS[need]?.label || ''}` : `🧺 ${crop.name} 수확!`}
       </Prompt>
 
       {/* garden scene */}
@@ -218,7 +218,7 @@ function GardenGame({ api }) {
 
         {phase === 'plant' ? (
           <div className="flex flex-col items-center">
-            <div className="text-5xl h-14">{done >= 3 ? '🫘' : ''}</div>
+            <div className="text-5xl h-14">{done >= 3 ? '🌰' : ''}</div>
             <div className={`w-36 h-12 rounded-t-lg border-[3px] border-slate-900 ${done >= 1 ? 'bg-[#6B4423]' : 'bg-white/60'}`}>
               {done === 2 && <div className="mx-auto mt-2 w-5 h-5 rounded-full bg-[#3b2414]" />}
             </div>
@@ -271,7 +271,7 @@ function GardenGame({ api }) {
         <div className="grid grid-cols-3 gap-3">
           {[
             ['열매', '🍎'],
-            ['뿌리', '🫚'],
+            ['뿌리', '🥕'],
             ['잎', '🍃'],
           ].map(([part, icon]) => (
             <button
@@ -294,7 +294,7 @@ export const game = {
   hero: '🌱',
   story: '미니 정원에 씨앗을 심어요! 순서대로 심고, 햇빛과 물을 주며 싹 → 잎과 줄기 → 꽃 → 열매까지 키워 봐요.',
   howTo: [
-    ['🪴', '순서대로 씨앗 심기'],
+    ['🌷', '순서대로 씨앗 심기'],
     ['💧', '식물에게 필요한 것 주기'],
     ['🧺', '먹는 부분 골라 수확'],
   ],

@@ -458,7 +458,7 @@ export const WORLDS = [
         subtitle: '몸의 기관과 하는 일',
         description: '엑스레이 카메라로 심장·폐·위·뼈를 찾고 하는 일을 알아봐요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'xray-body',
       },
       {
         id: 'me-2',
@@ -467,7 +467,7 @@ export const WORLDS = [
         subtitle: '기쁨·슬픔·화남·걱정 알기',
         description: '표정을 보고 마음 날씨를 맞히고, 내 마음을 말로 표현해요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'mood-weather',
       },
       {
         id: 'me-3',
@@ -476,7 +476,7 @@ export const WORLDS = [
         subtitle: '손 씻기 · 양치 · 골고루 먹기',
         description: '하루 일과 속 건강 습관을 골라 히어로 에너지를 가득 채워요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'habit-day',
       },
       {
         id: 'me-4',
@@ -485,7 +485,7 @@ export const WORLDS = [
         subtitle: '아기부터 지금까지',
         description: '자라 온 모습을 순서대로 맞추고 앞으로 할 수 있는 일을 상상해요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'growth-album',
       },
       {
         id: 'me-5',
@@ -494,7 +494,7 @@ export const WORLDS = [
         subtitle: '싫어요! 말하기 · 괴롭힘 알기',
         description: '내 몸을 지키는 약속과 괴롭힘에 "싫어요!"라고 말하는 법을 연습해요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'safe-me',
       },
       {
         id: 'me-6',
@@ -503,7 +503,7 @@ export const WORLDS = [
         subtitle: '내가 잘하는 것 · 나의 꿈',
         description: '좋았던 경험과 잘하는 것을 모아 나만의 히어로 카드를 완성해요!',
         playable: true,
-        gameId: 'quest-me',
+        gameId: 'me-boss',
         isBoss: true,
       },
     ],

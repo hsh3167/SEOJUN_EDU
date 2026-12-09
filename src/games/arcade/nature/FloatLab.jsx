@@ -8,15 +8,15 @@ import { playClick, playWhoosh } from '../../../utils/sound';
    and watch what really happens. Special experiments in between. */
 
 const THINGS = [
-  { icon: '🪵', name: '나무토막', float: true, why: '나무는 가벼워서 물에 떠요.' },
+  { icon: '🥢', name: '나무젓가락', float: true, why: '나무는 가벼워서 물에 떠요.' },
   { icon: '🦆', name: '고무 오리', float: true, why: '고무 오리는 속이 비어 있어서 떠요.' },
   { icon: '🍃', name: '나뭇잎', float: true, why: '나뭇잎은 얇고 가벼워서 떠요.' },
   { icon: '🧽', name: '스펀지', float: true, why: '스펀지는 구멍 속 공기 덕분에 떠요.' },
   { icon: '🍎', name: '사과', float: true, why: '사과는 속에 공기가 있어서 물에 떠요!' },
   { icon: '🏓', name: '탁구공', float: true, why: '탁구공은 속이 비어 있어서 떠요.' },
   { icon: '🍾', name: '뚜껑 닫은 빈 병', float: true, why: '병 속에 공기가 가득해서 떠요.' },
-  { icon: '🪙', name: '동전', float: false, why: '동전은 쇠붙이라서 가라앉아요.' },
-  { icon: '🪨', name: '돌멩이', float: false, why: '돌은 무거워서 가라앉아요.' },
+  { icon: '🥇', name: '쇠 메달', float: false, why: '쇠로 만든 메달은 가라앉아요.' },
+  { icon: '🥌', name: '돌', float: false, why: '돌은 무거워서 가라앉아요.' },
   { icon: '🔑', name: '쇠 열쇠', float: false, why: '쇠로 만든 열쇠는 가라앉아요.' },
   { icon: '🔩', name: '쇠못', float: false, why: '작아도 쇠못은 가라앉아요.' },
   { icon: '🔮', name: '유리구슬', float: false, why: '유리구슬은 단단하고 무거워서 가라앉아요.' },
@@ -36,9 +36,9 @@ const SPECIALS = [
   {
     scene: '🏊🆘',
     title: '친구가 깊은 물에서 허우적거려요! 무엇을 던져 줄까요?',
-    right: '🛟 튜브',
+    right: '⛵ 튜브',
     wrong: ['🔨 망치', '⚓ 닻'],
-    after: '🛟',
+    after: '⛵',
     why: '튜브는 물에 떠서 친구를 붙잡아 줘요. 직접 뛰어들지 말고 어른을 크게 불러요!',
   },
   {
@@ -52,7 +52,7 @@ const SPECIALS = [
   {
     scene: '🦺',
     title: '물놀이할 때 구명조끼를 입는 까닭은?',
-    right: '🛟 몸이 물에 잘 뜨게 도와줘서',
+    right: '⛵ 몸이 물에 잘 뜨게 도와줘서',
     wrong: ['😎 멋있어 보여서', '🧣 추위를 막으려고'],
     after: '🦺',
     why: '구명조끼는 몸을 물에 뜨게 해 줘요. 물놀이 때 꼭 입어요!',
@@ -173,7 +173,7 @@ function FloatGame({ api }) {
           ))}
         </div>
         <div className="absolute right-2 top-[24%] rounded-xl border-2 border-slate-900 bg-white/90 px-2 py-1 text-xs font-black text-slate-700">
-          🛟 뜬 것 {tank.filter((o) => o.float).length} · ⬇️ 가라앉은 것 {tank.filter((o) => !o.float).length}
+          ⛵ 뜬 것 {tank.filter((o) => o.float).length} · ⬇️ 가라앉은 것 {tank.filter((o) => !o.float).length}
         </div>
       </div>
 
@@ -184,7 +184,7 @@ function FloatGame({ api }) {
             onClick={(e) => predict(true, e)}
             className="mario-btn min-h-[80px] rounded-2xl bg-sky-200 font-game text-2xl text-slate-950 cursor-pointer"
           >
-            🛟 뜰 거야!
+            ⛵ 뜰 거야!
           </button>
           <button
             type="button"
@@ -213,7 +213,7 @@ function FloatGame({ api }) {
 }
 
 export const game = {
-  hero: '🛟',
+  hero: '⛵',
   story: '풍덩! 부력 실험실이에요. 물건이 물에 뜰지 가라앉을지 먼저 예측하고, 수조에 넣어 진짜 결과를 확인해요.',
   howTo: [
     ['🤔', '뜰까? 가라앉을까? 예측'],
