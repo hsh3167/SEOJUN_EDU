@@ -84,13 +84,13 @@ export default function CollectionModal({ open, onClose }) {
 
             {/* Body */}
             <div className="flex-1 min-h-0 p-4 overflow-y-auto bg-[#FFFDF5]">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 h-full">
+              <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-[repeat(2,minmax(0,1fr))] gap-3 h-full">
                   {CHARACTERS.map((char) => {
                     const unlocked = isOwned(char);
                     return (
                       <div
                         key={char.id}
-                        className={`rounded-2xl border-[3px] border-slate-900 p-2.5 flex flex-col justify-between gap-2 shadow-[0_4px_0_#0f172a] ${
+                        className={`min-h-0 rounded-2xl border-[3px] border-slate-900 p-2.5 flex flex-col justify-between gap-2 shadow-[0_4px_0_#0f172a] ${
                           unlocked ? 'bg-white' : 'bg-slate-100 opacity-85'
                         }`}
                       >
@@ -101,7 +101,7 @@ export default function CollectionModal({ open, onClose }) {
                           subtitle={char.title}
                           accentColor={char.accentColor}
                           locked={!unlocked}
-                          className="w-full h-32 rounded-xl bg-gradient-to-b from-sky-50 to-white"
+                          className={`w-full flex-1 min-h-32 md:min-h-0 rounded-xl ${unlocked ? 'bg-white' : 'bg-slate-200/60'}`}
                         />
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-1">
