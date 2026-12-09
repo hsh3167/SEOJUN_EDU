@@ -82,7 +82,12 @@ function CandyGame({ api }) {
       later(next, 2200);
     } else {
       setBad((b) => [...b, o.text]);
-      api.miss(`${order.per}개씩 ${order.bags}봉지예요. ${josa(String(order.per), '을/를')} ${order.bags}번 더한 것과 같아요.`);
+      const add = Array.from({ length: order.bags }, () => order.per).join(' + ');
+      api.miss(
+        bad.length
+          ? `${add} = ${order.total}! 반짝이는 식을 봐요. ${order.per}씩 ${order.bags}묶음은 ${josa(`${order.per} × ${order.bags}`, "이에요/예요")}.`
+          : `${order.per}개씩 ${order.bags}봉지예요. ${josa(String(order.per), '을/를')} ${order.bags}번 더한 것과 같아요.`,
+      );
     }
   };
 
@@ -141,7 +146,11 @@ function CandyGame({ api }) {
             </AnimatePresence>
           </div>
           <div className="text-center font-game text-xl text-slate-800">
-            {packed > 0 ? Array.from({ length: packed }, (_, i) => (i + 1) * order.per).join(' → ') : '　'}
+            {stage !== 'pack' && packed > 0
+              ? `${Array.from({ length: packed }, () => order.per).join(' + ')} = ${packed * order.per}`
+              : packed > 0
+                ? Array.from({ length: packed }, (_, i) => (i + 1) * order.per).join(' → ')
+                : '　'}
           </div>
         </div>
       </div>
@@ -154,7 +163,7 @@ function CandyGame({ api }) {
               type="button"
               onClick={(e) => answer(o, e)}
               className={`mario-btn min-h-[76px] rounded-2xl font-game text-2xl md:text-3xl cursor-pointer ${
-                stage === 'done' && o.ok ? 'bg-[#22B14C] text-white' : bad.includes(o.text) ? 'bg-slate-200 text-slate-400 line-through' : 'bg-white text-slate-950'
+                stage === 'done' && o.ok ? 'bg-[#22B14C] text-white' : bad.includes(o.text) ? 'bg-slate-200 text-slate-400 line-through' : bad.length >= 2 && o.ok ? 'bg-yellow-100 text-slate-950 ring-8 ring-yellow-300 animate-pulse' : 'bg-white text-slate-950'
               }`}
             >
               {o.text}

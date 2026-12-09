@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import { RotateCcw, Star, Volume2 } from 'lucide-react';
 import TopHud from '../../components/TopHud';
 import { fxBus } from '../../components/FxCanvas';
 import { getWorldById } from '../../data/academyData';
 import { useAcademyStore } from '../../store/useAcademyStore';
-import { playClick, playCoin, playFanfare, playSuccess, playWrong } from '../../utils/sound';
+import { playClick, playCoin, playFanfare, playFever, playSuccess, playWrong } from '../../utils/sound';
 import { speak, stopSpeaking } from '../../utils/speech';
 
 /**
@@ -19,6 +19,10 @@ import { speak, stopSpeaking } from '../../utils/speech';
  * When hits reach `goal` the stage is cleared.
  *
  * Stars: 3 for at most 1 mistake, 2 for up to 3, else 1.
+ *
+ * The frame adds the shared game feel: coins fly to the wallet, a streak
+ * badge with a fanfare at 3 / 5 / 8 in a row, a gentle shake on a mistake,
+ * a halfway cheer, and the best streak on the result card.
  */
 
 export function rectCenter(el) {
@@ -27,6 +31,7 @@ export function rectCenter(el) {
 }
 
 const PRAISE = ['딩동댕! ', '좋아요! ', '최고예요! ', '멋져요! ', '대단해요! '];
+const STREAK_CHEER = { 3: '3연속!', 5: '5연속! 불꽃!', 8: '8연속! 전설!' };
 
 export default function ArcadeShell({
   stageId,
@@ -51,7 +56,12 @@ export default function ArcadeShell({
   const [mistakes, setMistakes] = useState(0);
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
+  const [streak, setStreak] = useState(0);
+  const shakeCtl = useAnimationControls();
+  const [banner, setBanner] = useState(null);
   const hitsRef = useRef(0);
+  const streakRef = useRef(0);
+  const bestRef = useRef(0);
   const mistakesRef = useRef(0);
   const doneRef = useRef(false);
 
@@ -63,7 +73,9 @@ export default function ArcadeShell({
 
   useEffect(() => () => stopSpeaking(), []);
 
-  const say = useCallback((text, tone = 'info', { voice = true } = {}) => {
+  const say = useCallback((text, tone = 'info', { voice = true, force = false } = {}) => {
+    // once the stage is cleared, keep the last cheer on screen
+    if (doneRef.current && !force) return;
     setMessage({ tone, text, key: Date.now() + Math.random() });
     if (voice) speak(text);
   }, []);
@@ -74,7 +86,7 @@ export default function ArcadeShell({
     const info = completeStage(stage.id, { stars, coins: stage.isBoss ? 80 : 50 });
     playFanfare();
     fxBus.confetti({ count: 70 });
-    setResult({ stars, mistakes: m, ...info });
+    setResult({ stars, mistakes: m, best: bestRef.current, ...info });
     setPhase('result');
     speak(stars === 3 ? `${stage.title} 클리어! 별 세 개! 정말 대단해요!` : `${stage.title} 클리어! 별 ${stars}개를 받았어요!`);
   }, [completeStage, stage]);
@@ -85,12 +97,30 @@ export default function ArcadeShell({
       playSuccess();
       setTimeout(playCoin, 150);
       addReward({ baseCoins: 5, baseStars: 0, noMistake: true });
-      const c = rectCenter(el);
-      if (c) fxBus.burst({ ...c, color: '#FBD000', count: 16 });
       hitsRef.current += 1;
       setHits(hitsRef.current);
-      const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-      say(praise + text, 'good');
+      streakRef.current += 1;
+      bestRef.current = Math.max(bestRef.current, streakRef.current);
+      setStreak(streakRef.current);
+      const n = streakRef.current;
+      const c = rectCenter(el) || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      fxBus.burst({ ...c, color: '#FBD000', count: 16 });
+      fxBus.flyBlocks({ fromX: c.x, fromY: c.y, toX: window.innerWidth - 70, toY: 28, count: 4, color: '#FBD000', size: 11 });
+      fxBus.comicText({ text: STREAK_CHEER[n] || '+5', x: c.x, y: c.y - 30, color: STREAK_CHEER[n] ? '#F97316' : '#FBD000' });
+      if (STREAK_CHEER[n]) {
+        setTimeout(playFever, 260);
+        fxBus.shockwave({ ...c, color: '#F97316' });
+      }
+      const half = Math.ceil(goal / 2);
+      if (goal >= 6 && hitsRef.current === half) {
+        setBanner({ text: '절반 왔어요! 💪', key: Date.now() });
+        setTimeout(() => setBanner(null), 1400);
+      } else if (goal - hitsRef.current === 1) {
+        setBanner({ text: '마지막 하나! 🏁', key: Date.now() });
+        setTimeout(() => setBanner(null), 1400);
+      }
+      const praise = n >= 3 ? `${n}연속! ` : PRAISE[Math.floor(Math.random() * PRAISE.length)];
+      say(praise + text, 'good', { force: true });
       if (hitsRef.current >= goal) {
         doneRef.current = true;
         setTimeout(finish, 1200);
@@ -106,9 +136,12 @@ export default function ArcadeShell({
       resetCombo();
       mistakesRef.current += 1;
       setMistakes(mistakesRef.current);
+      streakRef.current = 0;
+      setStreak(0);
+      shakeCtl.start({ x: [0, -7, 7, -4, 4, 0], transition: { duration: 0.35 } });
       say(text, 'bad');
     },
-    [resetCombo, say],
+    [resetCombo, say, shakeCtl],
   );
 
   const start = () => {
@@ -116,6 +149,10 @@ export default function ArcadeShell({
     hitsRef.current = 0;
     mistakesRef.current = 0;
     doneRef.current = false;
+    streakRef.current = 0;
+    bestRef.current = 0;
+    setStreak(0);
+    setBanner(null);
     setHits(0);
     setMistakes(0);
     setMessage(null);
@@ -194,14 +231,43 @@ export default function ArcadeShell({
                 transition={{ type: 'spring', stiffness: 160, damping: 20 }}
               />
             </div>
+            <AnimatePresence>
+              {streak >= 2 && (
+                <motion.span
+                  key={streak}
+                  initial={{ scale: 1.6, rotate: -8 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  className={`rounded-full border-[3px] border-slate-900 px-2.5 py-0.5 font-game text-sm whitespace-nowrap shadow-[0_2px_0_#0f172a] ${streak >= 5 ? 'bg-[#F97316] text-white' : 'bg-[#FBD000] text-slate-900'}`}
+                >
+                  🔥 {streak}연속
+                </motion.span>
+              )}
+            </AnimatePresence>
             <span className="font-game text-lg text-slate-900 whitespace-nowrap">
               🎯 {hits} / {goal}
             </span>
           </div>
 
-          <section className="mario-card relative flex-1 min-h-0 rounded-3xl bg-[#FFFDF5] overflow-hidden">
+          <motion.section
+            animate={shakeCtl}
+            className="mario-card relative flex-1 min-h-0 rounded-3xl bg-[#FFFDF5] overflow-hidden"
+          >
             <Game key={run} api={api} />
-          </section>
+            <AnimatePresence>
+              {banner && (
+                <motion.div
+                  key={banner.key}
+                  initial={{ y: -40, opacity: 0, scale: 0.8 }}
+                  animate={{ y: 0, opacity: 1, scale: 1 }}
+                  exit={{ y: -30, opacity: 0 }}
+                  className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-40 rounded-full border-[3px] border-slate-900 bg-[#FBD000] px-5 py-1.5 font-game text-xl text-slate-950 shadow-[0_4px_0_#0f172a] whitespace-nowrap"
+                >
+                  {banner.text}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.section>
 
           <div className="h-[64px] shrink-0 flex items-center gap-3">
             <div className="text-4xl shrink-0">{hero}</div>
@@ -262,6 +328,16 @@ export default function ArcadeShell({
             <p className="text-base font-bold text-slate-700">
               {result.mistakes === 0 ? '한 번도 실수하지 않았어요! 완벽해요!' : `실수 ${result.mistakes}번 · 끝까지 해냈어요!`}
             </p>
+            {result.best >= 3 && (
+              <p className="rounded-full border-[3px] border-slate-900 bg-[#FFF3C4] px-4 py-1 text-sm font-black text-orange-700">
+                🔥 최고 {result.best}연속 성공!
+              </p>
+            )}
+            {result.stars < 3 && (
+              <p className="text-xs font-black text-slate-500">
+                ⭐ 실수 1번 이하면 별 3개, 3번 이하면 별 2개예요. 다시 도전해 봐요!
+              </p>
+            )}
             <p className="text-sm font-black text-amber-700">
               💰 +{result.earnedCoins}
               {result.earnedStars > 0 ? ` · ⭐ +${result.earnedStars}` : ''}

@@ -27,7 +27,7 @@ function numberPattern() {
   const seq = Array.from({ length: 6 }, (_, i) => start + step * i);
   const ans = seq[5];
   const opts = shuffle([ans, ans + step, ans - (step > 0 ? 1 : -1)]);
-  return { kind: 'row', items: [...seq.slice(0, 5), '?'], ans, opts, why: `${Math.abs(step)}씩 ${step > 0 ? '커지는' : '작아지는'} 규칙이에요` };
+  return { kind: 'row', step, items: [...seq.slice(0, 5), '?'], ans, opts, why: `${Math.abs(step)}씩 ${step > 0 ? '커지는' : '작아지는'} 규칙이에요` };
 }
 
 function addTable() {
@@ -76,22 +76,30 @@ function growPattern() {
   return { kind: 'grow', counts, ans, opts: shuffle([ans, ans + 1, ans - 1]), why: `쌓기나무가 ${add}개씩 늘어나요` };
 }
 
+const GENS = [repeatPattern, numberPattern, growPattern, addTable, mulTable];
+let order = GENS;
+
+// the first three teach each kind; after that every kind comes once per five puzzles
 function makePuzzle(k) {
-  const gens = [repeatPattern, numberPattern, growPattern, addTable, mulTable];
-  return k < 3 ? gens[k]() : pickOne(gens)();
+  if (k === 0) order = shuffle(GENS);
+  return k < 3 ? GENS[k]() : order[(k - 3) % order.length]();
 }
 
-function Puzzle({ p }) {
+function Puzzle({ p, hint }) {
   if (p.kind === 'row') {
     return (
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         {p.items.map((x, i) => (
+          <span key={i} className="relative flex items-center gap-1.5">
+          {hint && p.step && i > 0 && (
+            <span className="rounded-full bg-[#FBD000] px-1.5 text-xs font-black text-slate-900">{p.step > 0 ? `+${p.step}` : `−${-p.step}`}</span>
+          )}
           <span
-            key={i}
             className={`min-w-12 h-12 md:min-w-14 md:h-14 px-1 rounded-xl border-[3px] flex items-center justify-center font-game text-2xl md:text-3xl
               ${x === '?' ? 'border-[#E52521] bg-red-50 text-[#E52521]' : 'border-slate-900 bg-white text-slate-950'}`}
           >
             {x}
+          </span>
           </span>
         ))}
       </div>
@@ -178,7 +186,7 @@ function BossGame({ api }) {
       later(next, 1300);
     } else {
       setBad((b) => [...b, v]);
-      api.miss('규칙이 아니에요! 앞에서부터 어떻게 바뀌는지 다시 봐요.');
+      api.miss(bad.length ? `힌트! ${p.why}.` : '규칙이 아니에요! 앞에서부터 어떻게 바뀌는지 다시 봐요.');
     }
   };
 
@@ -191,7 +199,7 @@ function BossGame({ api }) {
           transition={anim ? { duration: 0.5 } : { duration: 2, repeat: Infinity }}
           className="text-6xl md:text-7xl"
         >
-          👑👹
+          {hp <= HP / 2 ? '👑😡' : '👑👹'}
         </motion.div>
         <div className="flex-1">
           <div className="flex items-center justify-between text-white font-black text-sm">
@@ -217,7 +225,7 @@ function BossGame({ api }) {
         className="flex-1 min-h-0 rounded-3xl border-[3px] border-slate-900 bg-[#FFFDF5] p-3 flex flex-col items-center justify-center gap-3"
       >
         <div className="font-game text-xl md:text-2xl text-slate-950">🔍 규칙을 찾아 ? 를 깨뜨려요!</div>
-        <Puzzle p={p} />
+        <Puzzle p={p} hint={bad.length > 0} />
       </motion.div>
 
       <div className="grid grid-cols-3 gap-3">

@@ -117,6 +117,9 @@ function buildChoices(a, b, answer, mode) {
 /**
  * Generates a multiplication / grouping asteroid wave for Stage 1-3.
  */
+// the last few facts asked, so a short mission does not repeat one
+const recentKeys = [];
+
 export function generateRocketWave(difficulty = 'easy', waveIndex = 0, prevKey = '') {
   const mission = ROCKET_MISSIONS[difficulty] || ROCKET_MISSIONS.easy;
   let a = 9;
@@ -124,7 +127,7 @@ export function generateRocketWave(difficulty = 'easy', waveIndex = 0, prevKey =
   let mode = 'product';
   let key = '';
 
-  for (let attempt = 0; attempt < 12; attempt += 1) {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
     if (difficulty === 'easy') {
       a = 9;
       b = 1 + Math.floor(Math.random() * 9);
@@ -139,8 +142,10 @@ export function generateRocketWave(difficulty = 'easy', waveIndex = 0, prevKey =
       mode = waveIndex % 2 === 1 ? 'missingB' : 'product';
     }
     key = `${mode}-${a}x${b}`;
-    if (key !== prevKey) break;
+    if (key !== prevKey && !recentKeys.includes(key)) break;
   }
+  recentKeys.push(key);
+  if (recentKeys.length > 5) recentKeys.shift();
 
   const answer = a * b;
   const correctValue = mode === 'missingB' ? b : answer;

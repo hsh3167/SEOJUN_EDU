@@ -1,20 +1,30 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
-import { Prompt, pickOne, rand, shuffle, useFrame, useLater } from '../kit';
+import { Prompt, josa, pickOne, rand, shuffle, useFrame, useLater } from '../kit';
 import { playClick, playWhoosh } from '../../../utils/sound';
 
 /* 1-15 줄자 점프 대회 — stop the runner on the target mark, and read jumps as
    "몇 m 몇 cm". */
 
 const TRACK_CM = 500;
-const SPEED = 70; // cm per second
+const SPEED = 60; // cm per second
 const TOL = 10;
 
 const mcm = (cm) => (cm % 100 === 0 ? `${cm / 100}m` : cm < 100 ? `${cm}cm` : `${Math.floor(cm / 100)}m ${cm % 100}cm`);
 
 function makeRound(k) {
-  if (k % 3 === 2) {
+  if (k % 4 === 3) {
+    // two jumps added: m with m, cm with cm (no carrying in grade 2)
+    const ac = rand(1, 5) * 10;
+    const bc = rand(1, 8 - ac / 10) * 10;
+    const a = rand(1, 2) * 100 + ac;
+    const b = rand(1, 2) * 100 + bc;
+    const cm = a + b;
+    const opts = shuffle([mcm(cm), mcm(cm + 100), mcm(cm - 100 + 10)].filter((v, i, arr) => arr.indexOf(v) === i));
+    return { kind: 'add', a, b, cm, opts, who: pickOne(['🐸', '🦘', '🐰']) };
+  }
+  if (k % 4 === 1) {
     const cm = rand(12, 46) * 10;
     const opts = shuffle([mcm(cm), `${cm}m`, mcm(cm + 100)].filter((v, i, a) => a.indexOf(v) === i));
     return { kind: 'read', cm, opts, who: pickOne(['🐰', '🐸', '🦘', '🐱']) };
@@ -121,20 +131,33 @@ function JumpGame({ api }) {
     playClick();
     if (o === mcm(round.cm)) {
       setState('landed');
-      api.hit(e.currentTarget, `${round.cm}cm = ${mcm(round.cm)}! 100cm가 1m예요.`);
+      api.hit(
+        e.currentTarget,
+        round.kind === 'add'
+          ? `${mcm(round.a)} + ${mcm(round.b)} = ${mcm(round.cm)}! m는 m끼리, cm는 cm끼리 더해요.`
+          : `${round.cm}cm = ${mcm(round.cm)}! 100cm가 1m예요.`,
+      );
       later(next, 1900);
     } else {
+      if (round.kind === 'add') {
+        api.miss(`m는 m끼리 ${Math.floor(round.a / 100)} + ${Math.floor(round.b / 100)}, cm는 cm끼리 ${round.a % 100} + ${josa(String(round.b % 100), "을/를")} 더해요!`);
+        return;
+      }
       api.miss(o.endsWith('m') && !o.includes(' ') ? 'cm와 m를 헷갈렸어요! 줄자의 m 눈금을 먼저 읽어요.' : '줄자의 m 눈금을 먼저, 남은 작은 칸(10cm씩)을 세어요.');
     }
   };
 
   const pct = (cm) => `${(cm / TRACK_CM) * 100}%`;
-  const runnerAt = round.kind === 'read' ? round.cm : pos;
+  const runnerAt = round.kind === 'stop' ? pos : round.cm;
 
   return (
     <div className="absolute inset-0 flex flex-col p-3 md:p-5 gap-3 bg-gradient-to-b from-sky-200 via-sky-100 to-orange-200">
-      <Prompt sub={round.kind === 'stop' ? '달리기를 누르고, 목표에서 멈춰요!' : '어디에 착지했는지 읽어요'}>
-        {round.kind === 'stop' ? `🎯 ${mcm(round.target)}에서 멈춰요!` : `📏 ${round.who} 몇 m 몇 cm를 뛰었을까요?`}
+      <Prompt sub={round.kind === 'stop' ? '달리기를 누르고, 목표에서 멈춰요!' : round.kind === 'add' ? '두 번 뛴 길이를 더해요' : '어디에 착지했는지 읽어요'}>
+        {round.kind === 'stop'
+          ? `🎯 ${mcm(round.target)}에서 멈춰요!`
+          : round.kind === 'add'
+            ? `${round.who} ${mcm(round.a)} + ${mcm(round.b)} = 몇 m 몇 cm?`
+            : `📏 ${round.who} 몇 m 몇 cm를 뛰었을까요?`}
       </Prompt>
 
       <div className="flex-1 min-h-0 flex flex-col justify-center px-2 md:px-4">
@@ -145,6 +168,19 @@ function JumpGame({ api }) {
                 <span className="absolute -top-2 -left-3 text-2xl">🚩</span>
               </div>
             )}
+            {round.kind === 'add' &&
+              [
+                [0, round.a, 'bg-sky-400'],
+                [round.a, round.b, 'bg-orange-400'],
+              ].map(([from, len, cls]) => (
+                <div
+                  key={from}
+                  className={`absolute bottom-1 h-5 rounded-full border-2 border-slate-900 ${cls} flex items-center justify-center`}
+                  style={{ left: pct(from), width: pct(len) }}
+                >
+                  <span className="rounded-full bg-white px-1.5 text-xs font-black text-slate-900 -translate-y-5">{mcm(len)}</span>
+                </div>
+              ))}
             <motion.div
               className="absolute bottom-0 -translate-x-1/2 text-5xl md:text-6xl"
               style={{ left: pct(runnerAt) }}
@@ -195,7 +231,7 @@ export const game = {
   howTo: [
     ['🚩', '목표 길이를 봐요'],
     ['🏃', '달리기 → 멈춰! 버튼'],
-    ['📏', 'm와 cm로 읽어요'],
+    ['📏', 'm와 cm로 읽고 더해요'],
   ],
   goal: 8,
   Game: JumpGame,

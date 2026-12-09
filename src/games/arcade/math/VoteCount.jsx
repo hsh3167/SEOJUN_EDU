@@ -88,10 +88,8 @@ function VoteGame({ api }) {
         setPhase('done');
         api.hit(e.currentTarget, `${josa(survey.opts[i][1], '이/가')} ${want}명으로 ${askKind === 'most' ? '가장 많아요' : '가장 적어요'}! ○ 그래프는 높이를 비교하면 한눈에 보여요.`);
         later(() => {
-          setR((x) => x + 1);
-          setVi(0);
-          setDrawn(Array(3 + ((r + 1) % 2)).fill(0));
-          setPhase('vote');
+          setPhase('total');
+          api.say('이번엔 표를 봐요. 모두 몇 명이 투표했을까요?', 'info');
         }, 2400);
       } else {
         setWrongCol(i);
@@ -101,12 +99,35 @@ function VoteGame({ api }) {
     }
   };
 
+  const total = survey.votes.length;
+  const totalOpts = useMemo(() => shuffle([total, total - 1, total + 1]), [total, r]);
+  const [badTotal, setBadTotal] = useState([]);
+  const pickTotal = (v, e) => {
+    if (phase !== 'total' || badTotal.includes(v)) return;
+    playClick();
+    if (v === total) {
+      setPhase('done');
+      api.hit(e.currentTarget, `${survey.counts.join(' + ')} = ${total}! 표의 합계를 보면 모두 몇 명인지 알 수 있어요.`);
+      later(() => {
+        setR((x) => x + 1);
+        setVi(0);
+        setDrawn(Array(3 + ((r + 1) % 2)).fill(0));
+        setBadTotal([]);
+        setPhase('vote');
+      }, 2400);
+    } else {
+      setBadTotal((b) => [...b, v]);
+      api.miss(`표의 수를 모두 더해요: ${survey.counts.join(' + ')}`);
+    }
+  };
+
   return (
     <div className="absolute inset-0 flex flex-col p-3 md:p-4 gap-2 bg-gradient-to-b from-rose-100 to-orange-100">
       <div className="flex items-center gap-3">
         <div className="flex-1">
           <Prompt sub={phase === 'vote' ? `${survey.votes.length}명 중 ${vi + 1}번째 친구` : '완성된 그래프를 봐요'}>
-            📊 {survey.topic} {phase === 'vote' ? '조사 중!' : askKind === 'most' ? '— 가장 많은 것은?' : '— 가장 적은 것은?'}
+            📊 {survey.topic}{' '}
+            {phase === 'vote' ? '조사 중!' : phase === 'total' ? '— 모두 몇 명?' : askKind === 'most' ? '— 가장 많은 것은?' : '— 가장 적은 것은?'}
           </Prompt>
         </div>
         {phase === 'vote' && (
@@ -178,6 +199,39 @@ function VoteGame({ api }) {
           </div>
         </div>
       </div>
+
+      {phase === 'total' && (
+        <div className="flex flex-col md:flex-row gap-2 items-stretch">
+          <table className="flex-1 border-[3px] border-slate-900 bg-white text-center font-black text-slate-900">
+            <tbody>
+              <tr className="bg-amber-100">
+                {survey.opts.map(([icon, name]) => (
+                  <td key={name} className="border-2 border-slate-900 px-1 py-0.5 text-sm">{icon} {name}</td>
+                ))}
+                <td className="border-2 border-slate-900 px-1 py-0.5 text-sm">합계</td>
+              </tr>
+              <tr>
+                {survey.counts.map((c, i) => (
+                  <td key={i} className="border-2 border-slate-900 font-game text-xl">{c}</td>
+                ))}
+                <td className="border-2 border-slate-900 font-game text-xl text-[#E52521]">?</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="grid grid-cols-3 gap-2 md:w-[45%]">
+            {totalOpts.map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={(e) => pickTotal(v, e)}
+                className={`mario-btn min-h-[60px] rounded-2xl font-game text-2xl cursor-pointer ${badTotal.includes(v) ? 'bg-slate-200 text-slate-400 line-through' : 'bg-white text-slate-950'}`}
+              >
+                {v}명
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

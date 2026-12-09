@@ -20,15 +20,15 @@ function makeCase(k) {
   const kind = k < 2 ? 'sub' : pickOne(['sub', 'boxAdd', 'boxSub', 'boxFirst', 'addBox']);
   switch (kind) {
     case 'boxAdd':
-      return { text: `□ + ${b} = ${a}`, answer: c, why: `${a} − ${b} = ${josa(String(c), '이니까/니까')} □는 ${c}!` };
+      return { text: `□ + ${b} = ${a}`, hint: `□ = ${a} − ${b}`, answer: c, why: `${a} − ${b} = ${josa(String(c), '이니까/니까')} □는 ${c}!` };
     case 'addBox':
-      return { text: `${c} + □ = ${a}`, answer: b, why: `${a} − ${c} = ${josa(String(b), '이니까/니까')} □는 ${b}!` };
+      return { text: `${c} + □ = ${a}`, hint: `□ = ${a} − ${c}`, answer: b, why: `${a} − ${c} = ${josa(String(b), '이니까/니까')} □는 ${b}!` };
     case 'boxSub':
-      return { text: `${a} − □ = ${c}`, answer: b, why: `${a} − ${c} = ${josa(String(b), '이니까/니까')} □는 ${b}!` };
+      return { text: `${a} − □ = ${c}`, hint: `□ = ${a} − ${c}`, answer: b, why: `${a} − ${c} = ${josa(String(b), '이니까/니까')} □는 ${b}!` };
     case 'boxFirst':
-      return { text: `□ − ${b} = ${c}`, answer: a, why: `${c} + ${b} = ${josa(String(a), '이니까/니까')} □는 ${a}!` };
+      return { text: `□ − ${b} = ${c}`, hint: `□ = ${c} + ${b}`, answer: a, why: `${c} + ${b} = ${josa(String(a), '이니까/니까')} □는 ${a}!` };
     default:
-      return { text: `${a} − ${b} = □`, answer: c, why: `일의 자리에서 뺄 수 없으면 십의 자리에서 10을 받아내려요. 답은 ${c}!` };
+      return { text: `${a} − ${b} = □`, hint: `일의 자리 ${a % 10}에서 ${josa(String(b % 10), "을/를")} 못 빼요 → 받아내림! ${10 + (a % 10)} − ${b % 10}`, answer: c, why: `일의 자리에서 뺄 수 없으면 십의 자리에서 10을 받아내려요. 답은 ${c}!` };
   }
 }
 
@@ -81,7 +81,7 @@ function ChaseGame({ api }) {
       later(next, 2200);
     } else {
       setWrongs((w) => [...w, r.v]);
-      api.miss(`${josa(String(r.v), '은/는')} 범인이 아니에요! □에 ${josa(String(r.v), '을/를')} 넣어서 식이 맞는지 확인해 봐요.`);
+      api.miss(`${josa(String(r.v), '은/는')} 범인이 아니에요! 수배 전단의 단서를 봐요: ${round.hint}.`);
     }
   };
 
@@ -91,7 +91,13 @@ function ChaseGame({ api }) {
         <div className="rotate-[-2deg] rounded-xl border-[3px] border-slate-900 bg-amber-100 px-5 py-2 text-center shadow-[0_5px_0_#0f172a]">
           <div className="text-xs font-black text-red-700 tracking-widest">WANTED · 수배</div>
           <div className="font-game text-3xl md:text-4xl text-slate-950">{round.text}</div>
-          <div className="text-sm font-black text-slate-600">□ 번호표를 단 범인을 잡아요!</div>
+          {wrongs.length ? (
+            <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className="text-sm md:text-base font-black text-[#E52521]">
+              🔍 단서: {round.hint}
+            </motion.div>
+          ) : (
+            <div className="text-sm font-black text-slate-600">□ 번호표를 단 범인을 잡아요!</div>
+          )}
         </div>
         <div className="text-5xl">🕵️</div>
       </div>

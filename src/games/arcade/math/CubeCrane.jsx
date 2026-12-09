@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
-import { Prompt, TimerBar, pickOne, rand, useCountdown, useLater } from '../kit';
+import { Prompt, TimerBar, rand, shuffle, useCountdown, useLater } from '../kit';
 import { CubeStack } from '../../quest/visuals';
 import { playClick, playImpact } from '../../../utils/sound';
 
@@ -11,17 +11,21 @@ const COLS = 4;
 const MAX_H = 3;
 const TIME = 40;
 
-function makeTarget(k) {
-  const width = rand(2, 4);
-  const side = pickOne(['left', 'right']);
-  let hs = Array.from({ length: width }, () => 1);
-  const extra = rand(1, Math.min(4, width + 1));
-  for (let i = 0; i < extra; i += 1) {
-    const c = side === 'left' ? Math.min(i % width, width - 1) : width - 1 - (i % width);
-    hs[c] = Math.min(MAX_H, hs[c] + 1);
-  }
-  // keep floors stacked from one side, like a staircase
-  hs = [...hs].sort((a, b) => (side === 'left' ? b - a : a - b));
+// Staircase shapes from easy to hard; each game deals them in a fresh order
+// (two easy ones first) so the same building never comes twice in a row.
+const SHAPES = {
+  easy: [[1, 1], [2, 1], [1, 1, 1], [3, 1], [2, 2]],
+  mid: [[2, 1, 1], [2, 2, 1], [3, 2, 1], [3, 1, 1], [1, 2, 1], [3, 2]],
+  hard: [[3, 2, 2], [2, 2, 1, 1], [3, 2, 1, 1], [3, 3, 2, 1], [1, 3, 1], [1, 2, 2, 1], [2, 2, 2, 1]],
+};
+function makeTarget(k, deck) {
+  let hs = deck[k % deck.length];
+  // mirror half of the stairs so the tall side changes
+  if (Math.random() < 0.5) hs = [...hs].reverse();
+  const width = hs.length;
+  const up = hs.every((h, i) => i === 0 || h >= hs[i - 1]);
+  const down = hs.every((h, i) => i === 0 || h <= hs[i - 1]);
+  const side = down && !up ? 'left' : up && !down ? 'right' : up && down ? 'flat' : 'middle';
   const offset = rand(0, COLS - width);
   const heights = Array.from({ length: COLS }, (_, i) => (i >= offset && i < offset + width ? hs[i - offset] : 0));
   return { heights, mode: k % 2 === 0 ? 'picture' : 'words', side, offset, width };
@@ -30,7 +34,10 @@ function makeTarget(k) {
 function describe(t) {
   const floors = [1, 2, 3].map((f) => t.heights.filter((h) => h >= f).length).filter(Boolean);
   const parts = floors.map((n, i) => `${i + 1}층에 ${n}개`);
-  const where = floors.length > 1 ? (t.side === 'left' ? ' (위층은 왼쪽부터)' : ' (위층은 오른쪽부터)') : '';
+  const where =
+    floors.length > 1
+      ? { left: ' (위층은 왼쪽부터)', right: ' (위층은 오른쪽부터)', middle: ' (위층은 가운데)', flat: '' }[t.side]
+      : '';
   return `${parts.join(', ')}${where}`;
 }
 
@@ -43,17 +50,20 @@ function same(a, b) {
 function CraneGame({ api }) {
   const later = useLater();
   const [k, setK] = useState(0);
-  const [target, setTarget] = useState(() => makeTarget(0));
+  const [deck] = useState(() => [...shuffle(SHAPES.easy).slice(0, 2), ...shuffle([...SHAPES.mid, ...SHAPES.hard])]);
+  const [target, setTarget] = useState(() => makeTarget(0, deck));
   const [hs, setHs] = useState(() => Array(COLS).fill(0));
   const [state, setState] = useState('build');
   const [crane, setCrane] = useState(0);
+  const [tries, setTries] = useState(0);
 
   const next = () => {
     const n = k + 1;
     setK(n);
-    setTarget(makeTarget(n));
+    setTarget(makeTarget(n, deck));
     setHs(Array(COLS).fill(0));
     setState('build');
+    setTries(0);
   };
 
   const left = useCountdown(TIME, {
@@ -75,13 +85,13 @@ function CraneGame({ api }) {
       return;
     }
     playImpact();
-    setHs((h) => h.map((v, i) => (i === c ? v + 1 : v)));
+    setHs((h) => h.map((v, i) => (i === c ? Math.min(MAX_H, v + 1) : v)));
   };
 
   const lift = (c) => {
     if (state !== 'build' || !hs[c]) return;
     playClick();
-    setHs((h) => h.map((v, i) => (i === c ? v - 1 : v)));
+    setHs((h) => h.map((v, i) => (i === c ? Math.max(0, v - 1) : v)));
   };
 
   const check = (e) => {
@@ -93,7 +103,9 @@ function CraneGame({ api }) {
       api.hit(e.currentTarget, `완성! 쌓기나무 ${need}개로 똑같이 쌓았어요.`);
       later(next, 1600);
     } else {
-      api.miss(total !== need ? `지금 ${total}개예요. 모두 ${need}개가 필요해요!` : '개수는 맞아요! 층마다 놓인 자리를 다시 봐요.');
+      setTries((t) => t + 1);
+      if (tries >= 1) api.miss(`점선 자리를 봐요! 그 모양대로 쌓으면 ${need}개예요.`);
+      else api.miss(total !== need ? `지금 ${total}개예요. 모두 ${need}개가 필요해요!` : '개수는 맞아요! 층마다 놓인 자리를 다시 봐요.');
     }
   };
 
@@ -140,6 +152,13 @@ function CraneGame({ api }) {
                   aria-label={`${c + 1}번째 줄에 쌓기`}
                   className="absolute inset-0 cursor-pointer hover:bg-white/30"
                 />
+                {tries >= 2 && target.heights[c] > 0 && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col-reverse">
+                    {Array.from({ length: target.heights[c] }, (_, j) => (
+                      <div key={j} className="w-full aspect-square border-[3px] border-dashed border-[#F97316] bg-orange-200/40" />
+                    ))}
+                  </div>
+                )}
                 <AnimatePresence>
                   {Array.from({ length: h }, (_, j) => (
                     <motion.button
@@ -167,6 +186,10 @@ function CraneGame({ api }) {
       </div>
 
       <div className="flex items-center gap-3">
+        <div className="rounded-2xl border-[3px] border-slate-900 bg-white px-3 py-1 text-center">
+          <div className="text-xs font-black text-slate-500">쌓은 개수</div>
+          <div className="font-game text-2xl text-slate-900">{hs.reduce((a, b) => a + b, 0)}개</div>
+        </div>
         <p className="flex-1 text-sm font-black text-slate-600">빈 곳을 누르면 쌓기나무가 떨어지고, 맨 위 쌓기나무를 누르면 빼요.</p>
         <button
           type="button"

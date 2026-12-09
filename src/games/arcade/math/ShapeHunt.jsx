@@ -82,6 +82,7 @@ function HuntGame({ api }) {
   const wave = useMemo(() => makeWave(w), [w]);
   const [caught, setCaught] = useState(() => new Set());
   const [wrong, setWrong] = useState(null);
+  const [cleared, setCleared] = useState(false);
 
   const left = wave.shapes.filter((s) => s.good && !caught.has(s.id)).length;
 
@@ -92,15 +93,18 @@ function HuntGame({ api }) {
       setCaught(next);
       api.hit(e.currentTarget, `${KINDS[s.kind].name}! ${wave.order.why}.`);
       if (wave.shapes.filter((x) => x.good && !next.has(x.id)).length === 0) {
+        setCleared(true);
         later(() => {
+          setCleared(false);
           setCaught(new Set());
           setW((x) => x + 1);
         }, 1100);
       }
     } else {
       setWrong(s.id);
-      api.miss(`그건 ${KINDS[s.kind].name}이에요. 꼭짓점이 ${KINDS[s.kind].corners}개! ${wave.order.text}`);
-      later(() => setWrong(null), 500);
+      const c = KINDS[s.kind].corners;
+      api.miss(`그건 ${KINDS[s.kind].name}이에요. ${c ? `꼭짓점이 ${c}개!` : '꼭짓점이 없어요!'} ${wave.order.text}`);
+      later(() => setWrong(null), 1400);
     }
   };
 
@@ -139,11 +143,30 @@ function HuntGame({ api }) {
                       }
                 }
                 style={{ gridColumn: s.col + 1, gridRow: s.row + 1, width: s.size, height: s.size }}
-                className="place-self-center cursor-pointer"
+                className="relative place-self-center cursor-pointer"
               >
                 <ShapeSvg kind={s.kind} color={s.color} rot={s.rot} />
+                {wrong === s.id && (
+                  <span className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-slate-900 bg-white px-2 text-sm font-black text-slate-900">
+                    {KINDS[s.kind].name} · {KINDS[s.kind].corners ? `꼭짓점 ${KINDS[s.kind].corners}개` : "꼭짓점 없음"}
+                  </span>
+                )}
               </motion.button>
             ),
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {cleared && (
+            <motion.div
+              initial={{ scale: 0, rotate: -10 }}
+              animate={{ scale: 1, rotate: 0 }}
+              exit={{ opacity: 0 }}
+              className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+            >
+              <span className="rounded-3xl border-4 border-slate-900 bg-white px-6 py-3 font-game text-3xl text-[#22B14C] shadow-[0_6px_0_#0f172a]">
+                주문 완료! 📦
+              </span>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>

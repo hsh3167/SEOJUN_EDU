@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
-import { TimerBar, josa, pickOne, rand, sample, shuffle, useCountdown, useLater } from '../kit';
-import { playClick, playFever } from '../../../utils/sound';
+import { TimerBar, josa, rand, sample, shuffle, useCountdown, useLater } from '../kit';
+import { playClick } from '../../../utils/sound';
 
 /* 1-20 히어로 인기투표 — a live quiz show: read the table and the graph and hit
    the buzzer answer before time runs out. */
@@ -15,7 +15,7 @@ const HEROES = [
   ['🧚', '요정'],
   ['🤖', '로봇'],
 ];
-const TIME = 14;
+const TIME = 20;
 
 function makeBoard() {
   const hs = sample(HEROES, 4);
@@ -26,9 +26,11 @@ function makeBoard() {
   return { hs, counts, total: counts.reduce((a, b) => a + b, 0) };
 }
 
-function makeQ(b, k) {
-  const kinds = ['most', 'least', 'many', 'diff', 'total', 'blank'];
-  const kind = k < 2 ? ['most', 'many'][k] : pickOne(kinds);
+const KINDS = ['most', 'least', 'many', 'diff', 'total', 'blank'];
+
+function makeQ(b, k, deck) {
+  // two warm-ups, then every kind once before any repeats
+  const kind = k < 2 ? ['most', 'many'][k] : deck[(k - 2) % deck.length];
   const i = rand(0, 3);
   let j = rand(0, 3);
   while (j === i) j = rand(0, 3);
@@ -65,7 +67,8 @@ function ShowGame({ api }) {
   const [k, setK] = useState(0);
   const boardIdx = Math.floor(k / 4);
   const board = useMemo(() => makeBoard(boardIdx), [boardIdx]);
-  const q = useMemo(() => makeQ(board, k), [board, k]);
+  const [deck] = useState(() => shuffle(KINDS));
+  const q = useMemo(() => makeQ(board, k, deck), [board, k, deck]);
   const [state, setState] = useState('ask');
   const [bad, setBad] = useState([]);
 
@@ -97,12 +100,17 @@ function ShowGame({ api }) {
     playClick();
     if (v === q.ans) {
       setState('done');
-      playFever();
       api.hit(e.currentTarget, q.why);
       later(next, 1900);
     } else {
       setBad((b) => [...b, v]);
-      api.miss(q.tapBar ? '그래프의 ○ 높이를 비교해 봐요!' : '표와 그래프를 다시 봐요!');
+      const tips = {
+        many: '그래프에서 그 히어로의 ○를 하나씩 세어 봐요!',
+        blank: '그래프에서 ? 칸 히어로의 ○를 세어 봐요!',
+        diff: '두 히어로의 표 수를 찾아서 큰 수에서 작은 수를 빼요!',
+        total: `표의 수를 모두 더해요: ${board.counts.join(' + ')}`,
+      };
+      api.miss(q.tapBar ? '그래프의 ○ 높이를 비교해 봐요!' : tips[q.kind] || '표와 그래프를 다시 봐요!');
     }
   };
 

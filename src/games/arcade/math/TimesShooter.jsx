@@ -57,7 +57,13 @@ function ShooterGame({ api }) {
       later(next, 1300);
     } else {
       setGone((g) => [...g, m.v]);
-      api.miss(`${josa(String(m.v), '은/는')} 아니에요! ${wave.a}단: ${Array.from({ length: Math.min(wave.b, 5) }, (_, i) => wave.a * (i + 1)).join(', ')}…`);
+      const tip =
+        wave.b === 0
+          ? '어떤 수든 0을 곱하면 0이에요!'
+          : wave.b === 1
+            ? `1을 곱하면 그 수 그대로, ${wave.a}예요!`
+            : `${wave.a}단을 뛰어 세요: ${Array.from({ length: wave.b - 1 }, (_, i) => wave.a * (i + 1)).join(', ')}, 그다음은?`;
+      api.miss(`${josa(String(m.v), '은/는')} 아니에요! ${tip}`);
     }
   };
 
@@ -102,7 +108,11 @@ function ShooterGame({ api }) {
               className="absolute w-[19%] flex flex-col items-center cursor-pointer"
             >
               <span className="text-5xl md:text-6xl">{dead ? '💥' : m.icon}</span>
-              <span className="-mt-1 rounded-xl border-[3px] border-slate-900 bg-white px-3 font-game text-3xl md:text-4xl text-slate-950">
+              <span
+                className={`-mt-1 rounded-xl border-[3px] border-slate-900 px-3 font-game text-3xl md:text-4xl text-slate-950 ${
+                  gone.length >= 2 && m.v === wave.ans && !over ? 'bg-yellow-200 ring-8 ring-yellow-300 animate-pulse' : 'bg-white'
+                }`}
+              >
                 {m.v}
               </span>
             </motion.button>

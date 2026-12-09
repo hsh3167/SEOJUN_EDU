@@ -47,6 +47,8 @@ function BankGame({ api }) {
   const [cust, setCust] = useState(() => makeCustomer(0));
   const [tray, setTray] = useState({ 1000: 0, 100: 0, 10: 0, 1: 0 });
   const [state, setState] = useState('pay');
+  const [tries, setTries] = useState(0);
+  const [hint, setHint] = useState(null);
   const total = tray[1000] * 1000 + tray[100] * 100 + tray[10] * 10 + tray[1];
 
   const next = () => {
@@ -55,6 +57,8 @@ function BankGame({ api }) {
     setCust(makeCustomer(n));
     setTray({ 1000: 0, 100: 0, 10: 0, 1: 0 });
     setState('pay');
+    setTries(0);
+    setHint(null);
   };
 
   const left = useCountdown(TIME, {
@@ -74,13 +78,15 @@ function BankGame({ api }) {
       return;
     }
     playCoin();
-    setTray((t) => ({ ...t, [v]: t[v] + 1 }));
+    if (hint === v) setHint(null);
+    setTray((t) => ({ ...t, [v]: Math.min(9, t[v] + 1) }));
   };
 
   const take = (v) => {
     if (state !== 'pay' || !tray[v]) return;
     playClick();
-    setTray((t) => ({ ...t, [v]: t[v] - 1 }));
+    if (hint === v) setHint(null);
+    setTray((t) => ({ ...t, [v]: Math.max(0, t[v] - 1) }));
   };
 
   const give = (e) => {
@@ -91,7 +97,15 @@ function BankGame({ api }) {
       later(next, 1800);
     } else {
       const diff = cust.n - total;
-      api.miss(`지금 ${total}원이에요. ${diff > 0 ? `${diff}원 모자라요` : `${-diff}원 많아요`}! 천 원부터 차례로 맞춰요.`);
+      const need = { 1000: cust.th, 100: cust.h, 10: cust.t, 1: cust.o };
+      const place = [1000, 100, 10, 1].find((v) => tray[v] !== need[v]);
+      setHint(place);
+      setTries((t) => t + 1);
+      api.miss(
+        tries >= 1
+          ? `${place}원짜리가 ${need[place]}개 필요해요. 지금은 ${tray[place]}개! 반짝이는 돈을 봐요.`
+          : `지금 ${total}원이에요. ${diff > 0 ? `${diff}원 모자라요` : `${-diff}원 많아요`}! 천 원부터 차례로 맞춰요.`,
+      );
     }
   };
 
@@ -155,7 +169,7 @@ function BankGame({ api }) {
             key={m.v}
             type="button"
             onClick={() => add(m.v)}
-            className="mario-btn flex-1 min-h-[72px] rounded-2xl bg-white flex flex-col items-center justify-center gap-1 cursor-pointer"
+            className={`mario-btn flex-1 min-h-[72px] rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer ${hint === m.v ? 'bg-amber-100 ring-4 ring-[#F97316] animate-pulse' : 'bg-white'}`}
           >
             <Coin m={m} />
             <span className="font-game text-base text-slate-900">{m.label}</span>

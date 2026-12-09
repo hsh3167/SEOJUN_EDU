@@ -34,7 +34,7 @@ function makeTarget(k) {
   const start = h * 60;
   const add = pickOne([30, 60, 90, 120]);
   const label = add === 30 ? '30분' : add === 60 ? '1시간' : add === 90 ? '1시간 30분' : '2시간';
-  return { kind, target: start + add, text: `지금 ${h}시! ${label} 뒤로 맞춰요!`, note: '1시간 = 60분' };
+  return { kind, target: start + add, text: `지금 ${h}시! ${label} 뒤의 시각으로 맞춰요!`, note: '1시간 = 60분' };
 }
 
 function ClockGame({ api }) {
@@ -91,9 +91,19 @@ function ClockGame({ api }) {
       api.hit(e.currentTarget, `${say(want)}! 긴바늘은 ${want.m === 0 ? '12' : `${want.m}분`}, 짧은바늘은 ${want.m === 0 ? want.h : `${josa(String(want.h), '과/와')} ${want.h % 12 + 1} 사이`}.`);
       later(next, 2000);
     } else {
-      api.miss(`지금은 ${josa(say(cur), '이에요/예요')}. 정답은 ${say(want)}! 다시 돌려 봐요.`);
-      setState('spin');
-      setSpinning(true);
+      // shortest way round the dial, so the hint says which way to turn
+      let d = (((want.total - cur.total) % 720) + 720) % 720;
+      if (d > 360) d -= 720;
+      const way = d > 0 ? `${d}분 앞으로` : `${-d}분 뒤로`;
+      api.miss(
+        Math.abs(d) < 60
+          ? `지금은 ${josa(say(cur), '이에요/예요')}. 아까워요! 긴바늘을 ${way} 돌려요. 1분·5분 버튼을 써요.`
+          : `지금은 ${josa(say(cur), '이에요/예요')}. 짧은바늘이 가리키는 '시'부터 다시 봐요!`,
+      );
+      if (Math.abs(d) >= 60) {
+        setState('spin');
+        setSpinning(true);
+      }
     }
   };
 

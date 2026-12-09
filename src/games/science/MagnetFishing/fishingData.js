@@ -155,13 +155,13 @@ export const NON_MAGNETIC_METALS = [
 
 export const GOLDEN_CHEST = {
   id: 'golden-iron-chest',
-  name: '황금 철 상자',
+  name: '철 보물 상자',
   material: '철 + 보물',
   isMagnetic: true,
   isHazard: false,
   bonusPoints: 2,
   emoji: '🧰',
-  fact: '황금빛이지만 튼튼한 철 자물쇠가 있어 한 번에 +2점 보너스예요!',
+  fact: '튼튼한 철로 만든 보물 상자라 자석에 붙어요! 한 번에 +2점 보너스예요!',
 };
 
 export const PUFFERFISH_HAZARD = {

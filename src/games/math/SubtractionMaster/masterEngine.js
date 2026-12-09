@@ -173,10 +173,11 @@ export function submitDigit(state, digit) {
 
   if (synced.activeCol === 'ones') {
     nextAnswer.o = digit;
-    nextCol = 'tens';
+    nextCol = synced.problem.answer < 10 ? 'complete' : 'tens';
   } else if (synced.activeCol === 'tens') {
     nextAnswer.t = digit;
-    nextCol = 'hundreds';
+    // a two-digit answer is written without a leading 0 (343 − 257 = 86)
+    nextCol = synced.problem.answer < 100 ? 'complete' : 'hundreds';
   } else if (synced.activeCol === 'hundreds') {
     nextAnswer.h = digit;
     nextCol = 'complete';

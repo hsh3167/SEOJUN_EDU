@@ -30,6 +30,7 @@ import {
   evaluateFishingPick,
 } from './fishingData';
 import FishingTutorial from './FishingTutorial';
+import { josa } from '../../quest/q';
 import { useSpeakOnChange } from '../../../utils/speech';
 
 const MAX_HEARTS = 5;
@@ -767,7 +768,7 @@ export default function MagnetFishing({ onBackHome, onGoNextStage, onOpenCollect
     setFeedback({
       ok: true,
       title: '💡 자석 탐지기 힌트!',
-      text: `물속에서 노랗게 반짝이는 [${candidate.name}]은(는) 철로 되어 있어 자석에 붙어요!`,
+      text: `물속에서 노랗게 반짝이는 ${josa(candidate.name, '은/는')} 철로 되어 있어 자석에 붙어요!`,
     });
   };
 
@@ -1022,7 +1023,7 @@ export default function MagnetFishing({ onBackHome, onGoNextStage, onOpenCollect
                   <p className="text-base font-extrabold text-slate-700">
                     {hearts <= 0
                       ? '하트 5개가 모두 소진되었어요! 철이 붙는 물건만 골라 다시 도전해요!'
-                      : '시간이 다 되었어요! 황금 철 상자(+2점)와 더블 낚시를 노려 보세요!'}
+                      : '시간이 다 되었어요! 철 보물 상자(+2점)와 더블 낚시를 노려 보세요!'}
                   </p>
                   <div className="flex gap-3 justify-center w-full mt-1">
                     <button

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
 import { Prompt, josa, shuffle, useLater } from '../kit';
@@ -77,6 +77,8 @@ function BeltGame({ api }) {
   const [counts, setCounts] = useState({});
   const [fly, setFly] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState(null); // after a rule: which bin has the most?
+  const countsRef = useRef({});
   const item = items[i];
   const speed = Math.max(4.5, 8 - r * 0.8);
 
@@ -84,20 +86,31 @@ function BeltGame({ api }) {
     setFly(null);
     setBusy(false);
     if (i + 1 >= items.length) {
-      const tally = {};
-      items.forEach((it) => { tally[it.bin] = (tally[it.bin] || 0) + 1; });
-      const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
-      const best = sorted.length > 1 && sorted[0][1] > sorted[1][1] ? sorted[0] : null;
-      api.say(`${rule.name} 정리 끝! ${best ? `${josa(best[0], '이/가')} ${best[1]}개로 가장 많아요.` : ''} 다음은 새 규칙!`, 'info');
-      later(() => {
-        setR((x) => x + 1);
-        setI(0);
-        setCounts({});
-      }, 1600);
+      const sorted = rule.bins.map(([b]) => [b, countsRef.current[b] || 0]).sort((a, b) => b[1] - a[1]);
+      if (sorted[0][1] > sorted[1][1]) {
+        setBusy(true);
+        setAsk(sorted[0][0]);
+        api.say(`${rule.name} 정리 끝! 상자 속 개수를 세어 봐요. 가장 많은 상자는 어느 것일까요?`, 'info');
+      } else {
+        // a tie: no question, just move on (the belt stays empty meanwhile)
+        setBusy(true);
+        setAsk('done');
+        api.say(`${rule.name} 정리 끝! 다음은 새 규칙!`, 'info');
+        later(nextRule, 1600);
+      }
     } else {
       setI((x) => x + 1);
     }
   };
+
+  function nextRule() {
+    setAsk(null);
+    setBusy(false);
+    setR((x) => x + 1);
+    setI(0);
+    setCounts({});
+    countsRef.current = {};
+  }
 
   const fell = () => {
     if (busy) return;
@@ -107,13 +120,25 @@ function BeltGame({ api }) {
   };
 
   const throwTo = (bin, idx, e) => {
+    if (ask) {
+      if (bin === ask) {
+        playClack();
+        api.hit(e.currentTarget, `${josa(bin, '이/가')} ${countsRef.current[bin]}개로 가장 많아요! 분류하면 세기 쉬워요.`);
+        setAsk('done');
+        later(nextRule, 1500);
+      } else if (ask !== 'done') {
+        api.miss(`${josa(bin, '은/는')} ${countsRef.current[bin] || 0}개예요. 상자마다 적힌 개수를 비교해 봐요!`);
+      }
+      return;
+    }
     if (busy || !item) return;
     playClick();
     if (bin === item.bin) {
       setBusy(true);
       playClack();
       setFly(idx);
-      setCounts((c) => ({ ...c, [bin]: (c[bin] || 0) + 1 }));
+      countsRef.current = { ...countsRef.current, [bin]: (countsRef.current[bin] || 0) + 1 };
+      setCounts(countsRef.current);
       api.hit(e.currentTarget, `${item.icon} → ${bin}!`);
       later(advance, 650);
     } else {
@@ -123,13 +148,15 @@ function BeltGame({ api }) {
 
   return (
     <div className="absolute inset-0 flex flex-col p-3 md:p-4 gap-2 bg-gradient-to-b from-violet-100 to-pink-100 overflow-hidden">
-      <Prompt sub={`${PER_RULE}개 중 ${i + 1}번째 장난감`}>🧸 {rule.name}에 따라 상자에 넣어요!</Prompt>
+      <Prompt sub={ask && ask !== 'done' ? '상자 아래 개수를 비교해요' : `${PER_RULE}개 중 ${i + 1}번째 장난감`}>
+        {ask && ask !== 'done' ? '📊 가장 많이 들어간 상자를 눌러요!' : `🧸 ${rule.name}에 따라 상자에 넣어요!`}
+      </Prompt>
 
       {/* belt */}
       <div className="relative flex-1 min-h-0 flex items-center">
         <div className="absolute inset-x-0 top-1/2 h-16 -translate-y-1/2 rounded-full border-[3px] border-slate-900 bg-slate-500 bg-[repeating-linear-gradient(90deg,#64748b_0_18px,#475569_18px_36px)]" />
         <div className="absolute right-0 top-1/2 translate-y-6 text-4xl">🕳️</div>
-        {item && (
+        {item && !ask && (
           <motion.div
             key={item.id}
             initial={{ left: '-12%', y: 0, opacity: 1 }}
@@ -156,7 +183,7 @@ function BeltGame({ api }) {
             style={{ backgroundColor: color }}
           >
             <span className="font-game text-2xl text-slate-950">📦 {bin}</span>
-            <span className="text-sm font-black text-slate-800">{counts[bin] || 0}개</span>
+            <span className={`font-black text-slate-800 ${ask ? 'text-2xl font-game' : 'text-sm'}`}>{counts[bin] || 0}개</span>
           </button>
         ))}
       </div>
@@ -170,9 +197,9 @@ export const game = {
   howTo: [
     ['📏', '정리 규칙을 봐요'],
     ['📦', '알맞은 상자를 눌러요'],
-    ['🕳️', '끝까지 가면 떨어져요!'],
+    ['📊', '가장 많은 상자는?'],
   ],
-  goal: 18,
+  goal: 20,
   Game: BeltGame,
 };
 

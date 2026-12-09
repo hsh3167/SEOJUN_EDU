@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
 import { Prompt, josa, pickOne, rand, shuffle, useFrame, useLater } from '../kit';
-import { playClick } from '../../../utils/sound';
+import { playClick, playTick } from '../../../utils/sound';
 
 /* 1-9 자로 재는 히어로 공방 — hold to stretch the caterpillar to the right length,
    and read lengths that do not start at 0. */
@@ -19,6 +19,13 @@ const THINGS = [
   ['🧦', '양말'],
 ];
 
+// lengths are dealt from a shuffled deck so the same one does not keep coming back
+let targets = [];
+function nextTarget() {
+  if (!targets.length) targets = shuffle(Array.from({ length: 10 }, (_, i) => i + 3));
+  return targets.pop();
+}
+
 function makeRound(k) {
   if (k % 3 === 2) {
     const start = rand(1, 5);
@@ -28,7 +35,7 @@ function makeRound(k) {
     while (opts.length < 3) opts.push(len + opts.length + 1);
     return { kind: 'read', start, len, icon, name, opts: shuffle(opts) };
   }
-  return { kind: 'stretch', target: rand(3, 12) };
+  return { kind: 'stretch', target: nextTarget() };
 }
 
 function Ruler({ children, highlight }) {
@@ -69,6 +76,8 @@ function WormGame({ api }) {
   const [holding, setHolding] = useState(false);
   const [state, setState] = useState('play');
   const lenRef = useRef(0);
+  const cmRef = useRef(0);
+  const [counting, setCounting] = useState(false);
   const startRef = useRef(0);
   // length comes from how long the button is held, not from frame count
   const heldLen = () => Math.min(MAX_CM, ((performance.now() - startRef.current) / 1000) * SPEED);
@@ -76,6 +85,11 @@ function WormGame({ api }) {
   useFrame(() => {
     lenRef.current = heldLen();
     setLen(lenRef.current);
+    const cm = Math.floor(lenRef.current);
+    if (cm !== cmRef.current) {
+      cmRef.current = cm;
+      playTick();
+    }
     if (lenRef.current >= MAX_CM) release();
   }, holding);
 
@@ -85,12 +99,14 @@ function WormGame({ api }) {
     setRound(makeRound(n));
     lenRef.current = 0;
     setLen(0);
+    setCounting(false);
     setState('play');
   };
 
   const press = () => {
     if (state !== 'play' || round.kind !== 'stretch') return;
     lenRef.current = 0;
+    cmRef.current = 0;
     startRef.current = performance.now();
     setLen(0);
     setHolding(true);
@@ -119,6 +135,7 @@ function WormGame({ api }) {
       api.hit(e.currentTarget, `${round.start}에서 ${round.start + round.len}까지 1cm가 ${round.len}번 → ${round.len}cm!`);
       later(next, 1900);
     } else {
+      setCounting(true);
       api.miss(v === round.start + round.len ? '끝 눈금만 읽으면 안 돼요! 0이 아닌 곳에서 시작했어요. 1cm가 몇 번인지 세어요.' : '눈금 한 칸이 1cm예요. 시작부터 끝까지 세어 봐요.');
     }
   };
@@ -158,6 +175,19 @@ function WormGame({ api }) {
               >
                 {round.icon}
               </div>
+              {counting &&
+                Array.from({ length: round.len }, (_, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ scale: 0, y: 6 }}
+                    animate={{ scale: 1, y: 0 }}
+                    transition={{ delay: i * 0.18 }}
+                    className="absolute -top-1 -translate-x-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-slate-900 bg-[#FBD000] font-game text-sm text-slate-900"
+                    style={{ left: pct(round.start + i + 0.5) }}
+                  >
+                    {i + 1}
+                  </motion.span>
+                ))}
             </div>
           )}
         </Ruler>

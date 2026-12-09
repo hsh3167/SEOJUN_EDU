@@ -47,6 +47,7 @@ function FrogGame({ api }) {
   const [jump, setJump] = useState(() => makeJump(trip, trip.start, false));
   const [state, setState] = useState('pick'); // pick | jump | splash
   const [chosen, setChosen] = useState(null);
+  const [tries, setTries] = useState(0);
 
   const nextJump = (newCur, newPath, newTrip = trip, tripCount = trips) => {
     const k = n + 1;
@@ -54,6 +55,7 @@ function FrogGame({ api }) {
     const compare = newPath.length >= 4 && k % 5 === 4;
     setJump(makeJump(newTrip, newCur, compare));
     setChosen(null);
+    setTries(0);
     setState('pick');
     if (tripCount !== trips) setTrips(tripCount);
   };
@@ -101,8 +103,11 @@ function FrogGame({ api }) {
       later(() => finishJump(v), 900);
     } else {
       setState('splash');
+      setTries((t) => t + 1);
       api.miss(
-        jump.compare
+        tries >= 1
+          ? `앗, 풍덩! 반짝이는 연잎을 봐요. ${jump.compare ? '백의 자리부터 비교하면' : `${cur}에서 ${Math.abs(trip.step)}${trip.step < 0 ? ' 거꾸로' : ''} 뛰면`} ${jump.answer}!`
+          : jump.compare
           ? `앗, 풍덩! 백의 자리 → 십의 자리 → 일의 자리 순서로 비교해요.`
           : `앗, 풍덩! ${Math.abs(trip.step) === 100 ? '백' : Math.abs(trip.step) === 10 ? '십' : '일'}의 자리 숫자가 ${trip.step < 0 ? '1 작아져요' : '1 커져요'}.`,
       );
@@ -170,7 +175,7 @@ function FrogGame({ api }) {
                 transition={{ delay: i * 0.06 }}
                 style={{ marginLeft: `${(i % 2) * 14 + 4}%`, filter: `saturate(${1 - sinking * 0.6})`, scale: 1 - sinking * 0.12 }}
                 className={`relative w-[62%] rounded-[50%] border-[3px] border-slate-900 flex items-center justify-center font-game text-3xl md:text-4xl cursor-pointer shadow-[0_6px_0_#0f172a]
-                  ${isChosen && v === jump.answer ? 'bg-lime-300' : wrong ? 'bg-sky-300 text-slate-500' : 'bg-green-400 text-slate-950'}`}
+                  ${isChosen && v === jump.answer ? 'bg-lime-300' : wrong ? 'bg-sky-300 text-slate-500' : 'bg-green-400 text-slate-950'} ${tries >= 2 && v === jump.answer && state === 'pick' ? 'ring-8 ring-yellow-300 animate-pulse' : ''}`}
               >
                 {v}
               </motion.button>

@@ -18,7 +18,7 @@ function makeRound(k) {
     do {
       a = rand(1, 7) * 10 + rand(2, 9);
       b = rand(1, 8 - Math.floor(a / 10)) * 10 + rand(10 - (a % 10), 9);
-    } while (a + b > 99);
+    } while (a + b > 99 || a === b);
   }
   const target = a + b;
   const nums = [a, b];
@@ -79,6 +79,7 @@ function BalloonGame({ api }) {
   const [picked, setPicked] = useState([]);
   const [popped, setPopped] = useState([]);
   const [show, setShow] = useState(null);
+  const [tries, setTries] = useState(0);
 
   const tap = (bl, e) => {
     if (popped.length || picked.includes(bl.id)) {
@@ -101,11 +102,17 @@ function BalloonGame({ api }) {
       later(() => {
         setShow(null);
         setPopped([]);
+        setTries(0);
         setK((x) => x + 1);
       }, 2400);
     } else {
       setPicked([]);
-      api.miss(`${first.v} + ${bl.v} = ${josa(String(sum), '이라서/라서')} ${round.target}${sum > round.target ? '보다 커요' : '보다 작아요'}. 일의 자리부터 더해 봐요!`);
+      setTries((t) => t + 1);
+      api.miss(
+        tries >= 1
+          ? `${first.v} + ${bl.v} = ${josa(String(sum), '이에요/예요')}. 반짝이는 ${josa(String(round.a), '을/를')} 먼저 눌러 봐요. ${round.target} − ${josa(String(round.a), "은/는")} 얼마일까요?`
+          : `${first.v} + ${bl.v} = ${josa(String(sum), '이라서/라서')} ${round.target}${sum > round.target ? '보다 커요' : '보다 작아요'}. 일의 자리부터 더해 봐요!`,
+      );
     }
   };
 
@@ -113,7 +120,13 @@ function BalloonGame({ api }) {
     <div className="absolute inset-0 flex flex-col p-3 md:p-4 gap-2 bg-gradient-to-b from-sky-300 via-sky-100 to-lime-100 overflow-hidden">
       <div className="relative z-20 flex items-center gap-3">
         <div className="flex-1">
-          <Prompt sub="두 풍선을 차례로 눌러요">🎈 더해서 {josa(String(round.target), '이/가')} 되는 풍선 두 개!</Prompt>
+          <Prompt
+            sub={
+              picked.length
+                ? `${round.balloons.find((x) => x.id === picked[0])?.v} + □ = ${round.target} → 짝꿍 풍선은?`
+                : '두 풍선을 차례로 눌러요'
+            }
+          >🎈 더해서 {josa(String(round.target), '이/가')} 되는 풍선 두 개!</Prompt>
         </div>
         <div className="rounded-2xl border-[3px] border-slate-900 bg-[#FBD000] px-4 py-1 font-game text-4xl text-slate-950 shadow-[0_4px_0_#0f172a]">
           {round.target}
@@ -134,7 +147,7 @@ function BalloonGame({ api }) {
               className="absolute w-[13%] min-w-[74px] cursor-pointer"
             >
               <div
-                className={`relative aspect-[4/5] rounded-[50%] border-[3px] border-slate-900 flex items-center justify-center font-game text-3xl md:text-4xl text-white [text-shadow:0_2px_0_#0f172a] ${on ? 'ring-8 ring-white' : ''}`}
+                className={`relative aspect-[4/5] rounded-[50%] border-[3px] border-slate-900 flex items-center justify-center font-game text-3xl md:text-4xl text-white [text-shadow:0_2px_0_#0f172a] ${on ? 'ring-8 ring-white' : tries >= 2 && bl.v === round.a ? 'ring-8 ring-yellow-300 animate-pulse' : ''}`}
                 style={{ backgroundColor: bl.color }}
               >
                 {bl.v}

@@ -27,20 +27,20 @@ function makeClue(m, k) {
   if (kind === 'after') {
     const today = rand(1, m.days - 6);
     const n = rand(2, 5);
-    return { today, answer: today + n, text: `오늘은 ${m.month}월 ${today}일. ${n}일 뒤에 보물이 나와요!` };
+    return { today, answer: today + n, steps: n, text: `오늘은 ${m.month}월 ${today}일. ${n}일 뒤에 보물이 나와요!`, why: `${today}일에서 하루씩 ${n}칸 앞으로` };
   }
   if (kind === 'before') {
     const today = rand(8, m.days);
     const n = rand(2, 5);
-    return { today, answer: today - n, text: `오늘은 ${m.month}월 ${today}일. ${n}일 전에 보물을 숨겼어요!` };
+    return { today, answer: today - n, steps: -n, text: `오늘은 ${m.month}월 ${today}일. ${n}일 전에 보물을 숨겼어요!`, why: `${today}일에서 하루씩 ${n}칸 거꾸로` };
   }
   if (kind === 'week') {
     const today = rand(1, m.days - 7);
-    return { today, answer: today + 7, text: `오늘은 ${today}일. 꼭 1주일 뒤가 보물 날!`, why: '1주일은 7일이에요' };
+    return { today, answer: today + 7, steps: 7, text: `오늘은 ${today}일. 꼭 1주일 뒤가 보물 날!`, why: '1주일은 7일, 같은 요일 바로 아래 칸이에요' };
   }
   if (kind === 'twoWeeks') {
     const today = rand(1, m.days - 14);
-    return { today, answer: today + 14, text: `오늘은 ${today}일. 2주일 뒤가 보물 날!`, why: '2주일은 14일이에요' };
+    return { today, answer: today + 14, steps: 14, text: `오늘은 ${today}일. 2주일 뒤가 보물 날!`, why: '2주일은 14일, 같은 요일 두 칸 아래예요' };
   }
   if (kind === 'last') {
     return { answer: m.days, text: `${m.month}월의 마지막 날을 찾아요!`, why: `${m.month}월은 ${m.days}일까지 있어요` };
@@ -49,7 +49,7 @@ function makeClue(m, k) {
   const nth = rand(0, 3);
   const firstOf = ((wd - m.first + 7) % 7) + 1;
   const answer = firstOf + nth * 7;
-  return { answer, text: `${m.month}월 ${ORD[nth]} ${DAYS[wd]}요일을 찾아요!`, why: `${DAYS[wd]}요일 줄에서 위에서부터 ${nth + 1}번째` };
+  return { answer, col: wd, text: `${m.month}월 ${ORD[nth]} ${DAYS[wd]}요일을 찾아요!`, why: `${DAYS[wd]}요일 줄에서 위에서부터 ${nth + 1}번째` };
 }
 
 function CalendarGame({ api }) {
@@ -90,10 +90,17 @@ function CalendarGame({ api }) {
       later(next, 1900);
     } else {
       setWrong((w) => [...w, d]);
-      api.miss(clue.why ? `힌트! ${clue.why}.` : '달력에서 한 칸이 하루예요. 하루씩 세어 봐요.');
+      api.miss(wrong.length >= 1 ? `발자국을 따라가 봐요! ${clue.why}.` : `힌트! ${clue.why}.`);
     }
   };
 
+  // after two wrong taps, number the days to count (or light the weekday column)
+  const helper = wrong.length >= 2 && state === 'hunt';
+  const stepNo = (d) => {
+    if (!helper || !clue.steps) return 0;
+    const n = (d - clue.today) * Math.sign(clue.steps);
+    return n >= 1 && n <= Math.abs(clue.steps) ? n : 0;
+  };
   const cells = [...Array(month.first).fill(null), ...Array.from({ length: month.days }, (_, i) => i + 1)];
 
   return (
@@ -128,10 +135,13 @@ function CalendarGame({ api }) {
                 onClick={(e) => tap(d, e)}
                 animate={wrong.includes(d) ? { x: [0, -6, 6, 0] } : found === d ? { scale: [1, 1.2, 1] } : {}}
                 className={`relative rounded-lg border-2 flex items-center justify-center font-game text-lg md:text-2xl cursor-pointer
-                  ${found === d ? 'bg-[#FBD000] border-slate-900' : wrong.includes(d) ? 'bg-slate-200 border-slate-300 text-slate-400' : clue.today === d ? 'bg-sky-200 border-sky-600' : 'bg-slate-50 border-slate-200 hover:bg-amber-50'}
+                  ${found === d ? 'bg-[#FBD000] border-slate-900' : helper && clue.col !== undefined && dow(month, d) === clue.col ? 'bg-amber-100 border-amber-500' : wrong.includes(d) ? 'bg-slate-200 border-slate-300 text-slate-400' : clue.today === d ? 'bg-sky-200 border-sky-600' : 'bg-slate-50 border-slate-200 hover:bg-amber-50'}
                   ${i % 7 === 0 ? 'text-red-600' : i % 7 === 6 ? 'text-blue-600' : 'text-slate-900'}`}
               >
                 {found === d ? '💎' : d}
+                {stepNo(d) > 0 && (
+                  <span className="absolute -top-1.5 -right-1 rounded-full bg-[#F97316] px-1 text-[10px] font-black leading-4 text-white">👣{stepNo(d)}</span>
+                )}
                 {clue.today === d && found !== d && <span className="absolute -top-2 -right-1 text-base">📍</span>}
               </motion.button>
             ),

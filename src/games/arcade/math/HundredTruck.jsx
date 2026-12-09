@@ -56,6 +56,8 @@ function TruckGame({ api }) {
   const [load, setLoad] = useState({ 100: 0, 10: 0, 1: 0 });
   const [state, setState] = useState('load'); // load | drive | wait
   const [shakeKey, setShakeKey] = useState(0);
+  const [tries, setTries] = useState(0);
+  const [hint, setHint] = useState(null); // the place value to look at after a miss
 
   const total = load[100] * 100 + load[10] * 10 + load[1];
 
@@ -65,6 +67,8 @@ function TruckGame({ api }) {
     setOrder(makeOrder(k));
     setLoad({ 100: 0, 10: 0, 1: 0 });
     setState('load');
+    setTries(0);
+    setHint(null);
   };
 
   const left = useCountdown(TIME, {
@@ -84,13 +88,15 @@ function TruckGame({ api }) {
       return;
     }
     playClick();
-    setLoad((l) => ({ ...l, [v]: l[v] + 1 }));
+    if (hint === v) setHint(null);
+    setLoad((l) => ({ ...l, [v]: Math.min(9, l[v] + 1) }));
   };
 
   const remove = (v) => {
     if (state !== 'load' || !load[v]) return;
     playClick();
-    setLoad((l) => ({ ...l, [v]: l[v] - 1 }));
+    if (hint === v) setHint(null);
+    setLoad((l) => ({ ...l, [v]: Math.max(0, l[v] - 1) }));
   };
 
   const go = (e) => {
@@ -102,12 +108,16 @@ function TruckGame({ api }) {
       later(nextOrder, 1700);
     } else {
       setShakeKey((k) => k + 1);
+      const place = load[100] !== order.h ? 100 : load[10] !== order.t ? 10 : 1;
+      const name = place === 100 ? '백' : place === 10 ? '십' : '일';
+      const need = place === 100 ? order.h : place === 10 ? order.t : order.o;
+      const have = load[place];
+      setHint(place);
+      setTries((t) => t + 1);
       const tip =
-        load[100] !== order.h
-          ? `백 블록 수를 다시 봐요. 백의 자리는 ${order.h}이에요.`
-          : load[10] !== order.t
-            ? `십 블록 수를 다시 봐요. 십의 자리 숫자를 봐요.`
-            : `일 블록 수를 다시 봐요. 일의 자리 숫자를 봐요.`;
+        tries >= 1
+          ? `${name}의 자리 숫자는 ${need}! ${name} 블록을 ${need}개 실어요. (지금 ${have}개)`
+          : `${name} 블록 수를 다시 봐요. 반짝이는 상자를 확인해요!`;
       api.miss(`지금 트럭에는 ${total}! ${tip}`);
     }
   };
@@ -116,7 +126,7 @@ function TruckGame({ api }) {
     <div className="absolute inset-0 flex flex-col p-3 md:p-4 gap-2 bg-gradient-to-b from-sky-100 to-amber-50">
       <div className="flex items-center gap-3">
         <div className="flex-1">
-          <Prompt sub={order.mode === 'read' ? '읽은 수를 블록으로!' : '주문서대로 블록을 실어요'}>📋 주문: {orderText(order)}</Prompt>
+          <Prompt sub={tries >= 2 ? `힌트: ${order.n} = 백 ${order.h} · 십 ${order.t} · 일 ${order.o}` : order.mode === 'read' ? '읽은 수를 블록으로!' : '주문서대로 블록을 실어요'}>📋 주문: {orderText(order)}</Prompt>
         </div>
         <div className="w-28 md:w-40 shrink-0">
           <div className="text-xs font-black text-slate-600 text-center">⏰ 남은 시간</div>
@@ -156,9 +166,14 @@ function TruckGame({ api }) {
                     </motion.button>
                   )),
                 )}
-                <div className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border-[3px] border-slate-900 bg-white px-3 font-game text-xl text-slate-900">
+                <motion.div
+                  key={total}
+                  initial={{ scale: 1.3 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border-[3px] border-slate-900 bg-white px-3 font-game text-xl text-slate-900 whitespace-nowrap"
+                >
                   {total}
-                </div>
+                </motion.div>
               </div>
               {/* cab */}
               <div className="w-20 md:w-24 h-[90px] md:h-[110px] rounded-t-2xl rounded-br-lg border-[3px] border-slate-900 bg-red-500 relative">
@@ -181,7 +196,7 @@ function TruckGame({ api }) {
             type="button"
             onClick={() => add(p.v)}
             disabled={state !== 'load'}
-            className="mario-btn flex-1 min-h-[76px] rounded-2xl bg-white flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60"
+            className={`mario-btn flex-1 min-h-[76px] rounded-2xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 ${hint === p.v ? 'bg-amber-100 ring-4 ring-[#F97316] animate-pulse' : 'bg-white'}`}
           >
             <Piece v={p.v} />
             <span className="font-game text-xl md:text-2xl text-slate-900">
