@@ -44,6 +44,13 @@ export const gameLoaders = {
   'crosswalk': () => import('./arcade/town/CrossWalk'),
   'facility-tour': () => import('./arcade/town/FacilityTour'),
   'lost-boss': () => import('./arcade/town/LostBoss'),
+  // Dedicated arcade games for the world-tour world.
+  'passport-trip': () => import('./arcade/world/PassportTrip'),
+  'hello-relay': () => import('./arcade/world/HelloRelay'),
+  'food-festival': () => import('./arcade/world/FoodFestival'),
+  'climate-trek': () => import('./arcade/world/ClimateTrek'),
+  'treasure-dig': () => import('./arcade/world/TreasureDig'),
+  'earth-boss': () => import('./arcade/world/EarthBoss'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),
