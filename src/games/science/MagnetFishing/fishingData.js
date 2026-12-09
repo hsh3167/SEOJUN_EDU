@@ -73,7 +73,7 @@ export const EVERYDAY_DECOYS = [
     name: '나무 블록',
     material: '나무',
     isMagnetic: false,
-    emoji: '🪵',
+    emoji: '🟫',
     fact: '나무 블록은 철이 아니라서 자석에 붙지 않아요!',
   },
   {
@@ -140,7 +140,7 @@ export const NON_MAGNETIC_METALS = [
     name: '구리 동전',
     material: '구리(금속)',
     isMagnetic: false,
-    emoji: '🪙',
+    emoji: '🟤',
     fact: '함정! 구리도 금속이지만 자석에 붙지 않아요!',
   },
   {

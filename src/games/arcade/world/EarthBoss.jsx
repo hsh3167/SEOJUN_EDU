@@ -77,18 +77,25 @@ function makeReview(type) {
 
 const KINDS = ['order', 'choice', 'germ', 'review', 'choice', 'earth', 'review', 'choice', 'review', 'choice', 'germ', 'review', 'choice', 'earth'];
 
+// how many earlier rounds had the same kind, so each deck is dealt in order without repeats
+function nth(k) {
+  const kind = KINDS[k % KINDS.length];
+  const per = KINDS.filter((x) => x === kind).length;
+  return Math.floor(k / KINDS.length) * per + KINDS.slice(0, k % KINDS.length).filter((x) => x === kind).length;
+}
+
 function makeAttack(k, decks) {
   const kind = KINDS[k % KINDS.length];
   if (kind === 'order') return { kind, tiles: shuffle(QUAKE) };
   if (kind === 'choice') {
-    const c = decks.choices[k % decks.choices.length];
+    const c = decks.choices[nth(k) % decks.choices.length];
     return { kind, c, opts: shuffle([c[2], ...c[3]]) };
   }
   if (kind === 'germ' || kind === 'earth') {
     const src = MULTI[kind];
     return { kind, src, tiles: shuffle([...src.right, ...src.wrong]) };
   }
-  return { kind, r: makeReview(decks.reviews[k % decks.reviews.length]) };
+  return { kind, r: makeReview(decks.reviews[nth(k) % decks.reviews.length]) };
 }
 
 function BossGame({ api }) {

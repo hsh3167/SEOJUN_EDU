@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ArcadeShell from '../ArcadeShell';
-import { Prompt, TimerBar, rand, readKo, useCountdown, useLater } from '../kit';
+import { Prompt, TimerBar, josa, rand, readKo, useCountdown, useLater } from '../kit';
 import { playClick, playWhoosh } from '../../../utils/sound';
 
 /* 1-1 백 블록 공장 — load the truck with 100 / 10 / 1 blocks for each order. */
@@ -72,7 +72,7 @@ function TruckGame({ api }) {
     running: state === 'load',
     onExpire: () => {
       setState('wait');
-      api.miss(`시간 끝! ${order.n}은 100이 ${order.h}개, 10이 ${order.t}개, 1이 ${order.o}개예요.`);
+      api.miss(`시간 끝! ${josa(order.n, '은/는')} 100이 ${order.h}개, 10이 ${order.t}개, 1이 ${order.o}개예요.`);
       later(nextOrder, 2600);
     },
   });

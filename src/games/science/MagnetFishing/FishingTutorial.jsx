@@ -138,7 +138,7 @@ export default function FishingTutorial({ onSkip }) {
                     {[
                       { emoji: '🗝️', name: '쇠열쇠', iron: true },
                       { emoji: '📎', name: '철 클립', iron: true },
-                      { emoji: '🪵', name: '나무', iron: false },
+                      { emoji: '🥢', name: '나무', iron: false },
                       { emoji: '🥤', name: '플라스틱', iron: false },
                     ].map((it) => (
                       <motion.div

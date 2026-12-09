@@ -263,7 +263,7 @@ export default function ArcadeShell({
               {result.mistakes === 0 ? '한 번도 실수하지 않았어요! 완벽해요!' : `실수 ${result.mistakes}번 · 끝까지 해냈어요!`}
             </p>
             <p className="text-sm font-black text-amber-700">
-              🪙 +{result.earnedCoins}
+              💰 +{result.earnedCoins}
               {result.earnedStars > 0 ? ` · ⭐ +${result.earnedStars}` : ''}
               {result.isFirstClear ? ' (첫 클리어 보너스!)' : ''}
             </p>

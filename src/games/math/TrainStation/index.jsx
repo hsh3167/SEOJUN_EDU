@@ -451,7 +451,7 @@ export default function TrainStation({ onBackHome, onOpenCollection }) {
                     className="w-full h-full object-cover object-top"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-4xl">🧑‍✈️</div>
+                  <div className="w-full h-full flex items-center justify-center text-4xl">👨‍✈️</div>
                 )}
               </motion.div>
               <div className="min-w-0">

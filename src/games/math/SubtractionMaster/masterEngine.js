@@ -1,3 +1,4 @@
+import { josa } from '../../quest/q';
 import { generateProblem, splitDigits } from '../BlockTycoon/mathEngine.js';
 
 /**
@@ -62,10 +63,10 @@ export function getColumnExpectation(state) {
       needsBorrow,
       needsDoubleBorrow,
       hintText: needsDoubleBorrow
-        ? `1의 자리: ${workA.o}에서 ${digitsB.o}을 뺄 수 없고 10의 자리가 0이에요! [받아내림 ↙]으로 100에서 빌려오세요!`
+        ? `1의 자리: ${workA.o}에서 ${josa(digitsB.o, '을/를')} 뺄 수 없고 10의 자리가 0이에요! [받아내림 ↙]으로 100에서 빌려오세요!`
         : needsBorrow
-          ? `1의 자리: ${workA.o}에서 ${digitsB.o}을 뺄 수 없어요! 10을 빌려오면 ${effectiveO} - ${digitsB.o} = ?`
-          : `1의 자리: ${workA.o} - ${digitsB.o}은 얼마일까요?`,
+          ? `1의 자리: ${workA.o}에서 ${josa(digitsB.o, '을/를')} 뺄 수 없어요! 10을 빌려오면 ${effectiveO} - ${digitsB.o} = ?`
+          : `1의 자리: ${workA.o} - ${josa(digitsB.o, '은/는')} 얼마일까요?`,
     };
   }
 
@@ -77,8 +78,8 @@ export function getColumnExpectation(state) {
       needsBorrow,
       needsDoubleBorrow: false,
       hintText: needsBorrow
-        ? `10의 자리: ${workA.t}에서 ${digitsB.t}을 뺄 수 없어요! 100에서 빌려오면 ${effectiveT} - ${digitsB.t} = ?`
-        : `10의 자리: ${workA.t} - ${digitsB.t}은 얼마일까요?`,
+        ? `10의 자리: ${workA.t}에서 ${josa(digitsB.t, '을/를')} 뺄 수 없어요! 100에서 빌려오면 ${effectiveT} - ${digitsB.t} = ?`
+        : `10의 자리: ${workA.t} - ${josa(digitsB.t, '은/는')} 얼마일까요?`,
     };
   }
 
@@ -86,7 +87,7 @@ export function getColumnExpectation(state) {
     expectedDigit: ansDigits.h,
     needsBorrow: false,
     needsDoubleBorrow: false,
-    hintText: `100의 자리: ${workA.h} - ${digitsB.h}은 얼마일까요?`,
+    hintText: `100의 자리: ${workA.h} - ${josa(digitsB.h, '은/는')} 얼마일까요?`,
   };
 }
 

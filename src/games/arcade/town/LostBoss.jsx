@@ -46,11 +46,18 @@ const CHOICES = [
 
 const KINDS = ['steps', 'choice', 'call', 'helpers', 'choice', 'call', 'memo', 'choice', 'call', 'choice', 'helpers', 'choice', 'call', 'choice'];
 
+// how many earlier rounds had the same kind, so each deck is dealt in order without repeats
+function nth(k) {
+  const kind = KINDS[k % KINDS.length];
+  const per = KINDS.filter((x) => x === kind).length;
+  return Math.floor(k / KINDS.length) * per + KINDS.slice(0, k % KINDS.length).filter((x) => x === kind).length;
+}
+
 function makeAttack(k, decks) {
   const kind = KINDS[k % KINDS.length];
-  if (kind === 'call') return { kind, c: decks.calls[k % decks.calls.length] };
+  if (kind === 'call') return { kind, c: decks.calls[nth(k) % decks.calls.length] };
   if (kind === 'choice') {
-    const c = decks.choices[k % decks.choices.length];
+    const c = decks.choices[nth(k) % decks.choices.length];
     return { kind, c, opts: shuffle([c[2], ...c[3]]) };
   }
   if (kind === 'helpers' || kind === 'memo') {

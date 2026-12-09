@@ -1,3 +1,4 @@
+import { josa } from '../../quest/q';
 export const ROCKET_MISSIONS = {
   easy: {
     id: 'easy',
@@ -50,9 +51,9 @@ function buildTrickExplanation(a, b, answer, mode) {
   if (mode === 'missingB') {
     if (a === 9) {
       const tens = Math.floor(answer / 10);
-      return `${answer}의 앞자리 ${tens}보다 1 큰 수 = ${tens + 1}! 실제로 9 × ${b} = 10×${b}(${10 * b}) - ${b} = ${answer}이에요!`;
+      return `${answer}의 앞자리 ${tens}보다 1 큰 수 = ${tens + 1}! 실제로 9 × ${b} = 10×${b}(${10 * b}) - ${b} = ${josa(answer, '이에요/예요')}!`;
     }
-    return `${a}씩 ${b}번 묶으면 ${answer}이 되어요! (${a} × ${b} = ${answer})`;
+    return `${a}씩 ${b}번 묶으면 ${josa(answer, '이/가')} 되어요! (${a} × ${b} = ${answer})`;
   }
 
   if (a === 9) {
@@ -61,10 +62,10 @@ function buildTrickExplanation(a, b, answer, mode) {
     }
     const tens = Math.floor(answer / 10);
     const ones = answer % 10;
-    return `9 × ${b}은 10×${b}(${10 * b})에서 ${b}를 뺀 ${answer}예요! (${tens}+${ones}=9)`;
+    return `9 × ${josa(b, '은/는')} 10×${b}(${10 * b})에서 ${josa(b, '을/를')} 뺀 ${josa(answer, '이에요/예요')}! (${tens}+${ones}=9)`;
   }
 
-  return `${a} × ${b} = ${a}을(를) ${b}묶음 모은 ${answer}! (${a}×${b - 1}(${a * (b - 1)}) + ${a} = ${answer})`;
+  return `${a} × ${b} = ${josa(a, '을/를')} ${b}묶음 모은 ${answer}! (${a}×${b - 1}(${a * (b - 1)}) + ${a} = ${answer})`;
 }
 
 function buildChoices(a, b, answer, mode) {
@@ -146,7 +147,7 @@ export function generateRocketWave(difficulty = 'easy', waveIndex = 0, prevKey =
   const promptText = mode === 'missingB' ? `${a} × □ = ${answer}` : `${a} × ${b} = ?`;
   const groupingText =
     mode === 'missingB'
-      ? `${a}개씩 몇 묶음이면 ${answer}가 될까요?`
+      ? `${a}개씩 몇 묶음이면 ${josa(answer, '이/가')} 될까요?`
       : `${a}개씩 ${b}묶음!`;
   const trickExplanation = buildTrickExplanation(a, b, answer, mode);
   const choices = buildChoices(a, b, answer, mode);

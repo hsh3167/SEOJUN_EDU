@@ -13,7 +13,7 @@ const MONEY = [
   { v: 10, label: '10원', cls: 'w-7 h-7 rounded-full bg-amber-500', icon: '' },
   { v: 1, label: '1원', cls: 'w-6 h-6 rounded-full bg-zinc-200', icon: '' },
 ];
-const CUSTOMERS = ['👵', '👨‍🍳', '👩‍🚀', '🧑‍🎨', '👮', '🧙', '🤴', '👸'];
+const CUSTOMERS = ['👵', '👨‍🍳', '👩‍🚀', '👩‍🎨', '👮', '🧙', '🤴', '👸'];
 
 function makeCustomer(k) {
   const th = rand(1, 9);
