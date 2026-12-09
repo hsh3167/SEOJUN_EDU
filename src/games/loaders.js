@@ -25,6 +25,11 @@ export const gameLoaders = {
   'vote-count': () => import('./arcade/math/VoteCount'),
   'vote-show': () => import('./arcade/math/VoteShow'),
   'pattern-boss': () => import('./arcade/math/PatternBoss'),
+  // Dedicated arcade games for the nature world.
+  'garden-grow': () => import('./arcade/nature/GardenGrow'),
+  'animal-safari': () => import('./arcade/nature/AnimalSafari'),
+  'float-lab': () => import('./arcade/nature/FloatLab'),
+  'season-boss': () => import('./arcade/nature/SeasonBoss'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),

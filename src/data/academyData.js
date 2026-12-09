@@ -400,7 +400,7 @@ export const WORLDS = [
         subtitle: '씨앗 심고 싹 키우기',
         description: '씨앗을 심고 햇빛과 물을 주어 싹 → 꽃 → 열매까지 키워요!',
         playable: true,
-        gameId: 'quest-nature',
+        gameId: 'garden-grow',
       },
       {
         id: 'science-5',
@@ -409,7 +409,7 @@ export const WORLDS = [
         subtitle: '동물의 생김새와 움직임 · 반려동물 안전',
         description: '땅·물·하늘 동물의 움직임을 비교하고 반려동물과 안전하게 지내는 법을 배워요!',
         playable: true,
-        gameId: 'quest-nature',
+        gameId: 'animal-safari',
       },
       {
         id: 'science-3',
@@ -418,7 +418,7 @@ export const WORLDS = [
         subtitle: '물에 뜨고 가라앉는 물체',
         description: '어떤 물체가 물에 뜰지 예측하고 실험해 보아요!',
         playable: true,
-        gameId: 'quest-nature',
+        gameId: 'float-lab',
       },
       {
         id: 'science-6',
@@ -427,7 +427,7 @@ export const WORLDS = [
         subtitle: '사계절 · 물의 변신 · 야외 안전',
         description: '사계절 변화, 얼음·물·수증기, 야외·미세먼지 안전 퀴즈로 자연 성을 정복해요!',
         playable: true,
-        gameId: 'quest-nature',
+        gameId: 'season-boss',
         isBoss: true,
       },
     ],
