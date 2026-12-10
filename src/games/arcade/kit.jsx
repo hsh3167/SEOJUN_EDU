@@ -1,8 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { playTick } from '../../utils/sound';
+import AssetImage from '../../components/AssetImage';
 
 export { josa, pickOne, rand, sample, shuffle } from '../quest/q';
+
+const JIHO_ART = { idle: 'characters/jiho_idle.png', happy: 'characters/jiho_happy.png', surprised: 'characters/jiho_surprised.png' };
+
+/** Jiho, the player, as a round face: mood is idle, happy or surprised. */
+export function JihoFace({ mood = 'idle', className = 'w-14 h-14' }) {
+  return (
+    <div className={`relative shrink-0 rounded-full border-[3px] border-slate-900 bg-[#FBD000] overflow-hidden shadow-[0_3px_0_#0f172a] ${className}`}>
+      <AssetImage
+        src={JIHO_ART[mood] || JIHO_ART.idle}
+        fallbackSrc={JIHO_ART.idle}
+        variant="card"
+        label="지호"
+        accentColor="#34d399"
+        className="w-full h-full rounded-full object-cover object-top"
+        chibiClassName="absolute left-1/2 top-0 w-[170%] max-w-none h-auto -translate-x-1/2"
+        chibiAlign="center"
+      />
+    </div>
+  );
+}
+
+/** A screen point as a fake element, so api.hit can spark at a spot in a moving scene. */
+export function pointEl(x, y) {
+  return { getBoundingClientRect: () => ({ left: x, top: y, width: 0, height: 0 }) };
+}
 
 /**
  * Countdown for one round. Restarts when `roundKey` changes, pauses while

@@ -374,6 +374,7 @@ export const WORLDS = [
     groundTop: '#10B981',
     groundBottom: '#92400E',
     nodeColor: '#22B14C',
+    mapPages: [['본편', 6], ['🎮 보너스', 2]],
     stages: [
       {
         id: 'science-1',
@@ -430,6 +431,26 @@ export const WORLDS = [
         gameId: 'season-boss',
         isBoss: true,
       },
+      {
+        id: 'science-b1',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '사계절 바구니',
+        subtitle: '계절 물건 받기',
+        description: '떨어지는 물건 중 지금 계절에 맞는 것만 바구니로 받아요!',
+        playable: true,
+        gameId: 'season-basket',
+        isBonus: true,
+      },
+      {
+        id: 'science-b2',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '동물 집 찾아주기',
+        subtitle: '땅·물·하늘 동물 나누기',
+        description: '내려오는 동물 카드를 끌어서 사는 곳으로 보내요!',
+        playable: true,
+        gameId: 'animal-home',
+        isBonus: true,
+      },
     ],
   },
   {
@@ -450,6 +471,7 @@ export const WORLDS = [
     groundTop: '#22C55E',
     groundBottom: '#9D174D',
     nodeColor: '#EC4899',
+    mapPages: [['본편', 6], ['🎮 보너스', 2]],
     stages: [
       {
         id: 'me-1',
@@ -506,6 +528,26 @@ export const WORLDS = [
         gameId: 'me-boss',
         isBoss: true,
       },
+      {
+        id: 'me-b1',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '튼튼 바구니',
+        subtitle: '몸에 좋은 것 받기',
+        description: '몸에 좋은 음식·깨끗한 습관·안전 장비만 받아요!',
+        playable: true,
+        gameId: 'healthy-catch',
+        isBonus: true,
+      },
+      {
+        id: 'me-b2',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '몸 짝꿍 카드',
+        subtitle: '몸 부분과 하는 일',
+        description: '카드를 뒤집어 몸 부분과 하는 일을 짝지어요!',
+        playable: true,
+        gameId: 'body-pairs',
+        isBonus: true,
+      },
     ],
   },
   {
@@ -526,6 +568,7 @@ export const WORLDS = [
     groundTop: '#84CC16',
     groundBottom: '#78350F',
     nodeColor: '#8B5CF6',
+    mapPages: [['본편', 6], ['🎮 보너스', 2]],
     stages: [
       {
         id: 'town-1',
@@ -582,6 +625,26 @@ export const WORLDS = [
         gameId: 'lost-boss',
         isBoss: true,
       },
+      {
+        id: 'town-b1',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '분리배출 대작전',
+        subtitle: '종이·플라스틱·캔·유리',
+        description: '쓰레기 카드를 끌어서 알맞은 분리배출 통에 넣어요!',
+        playable: true,
+        gameId: 'recycle-sort',
+        isBonus: true,
+      },
+      {
+        id: 'town-b2',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '마을 일꾼 달리기',
+        subtitle: '도와주는 사람 찾기',
+        description: '도움이 필요한 일을 보고 알맞은 사람의 문으로 달려요!',
+        playable: true,
+        gameId: 'helper-runner',
+        isBonus: true,
+      },
     ],
   },
   {
@@ -601,6 +664,7 @@ export const WORLDS = [
     groundTop: '#22C55E',
     groundBottom: '#78350F',
     nodeColor: '#0284C7',
+    mapPages: [['본편', 6], ['🎮 보너스', 2]],
     stages: [
       {
         id: 'world-1',
@@ -657,6 +721,26 @@ export const WORLDS = [
         gameId: 'earth-boss',
         isBoss: true,
       },
+      {
+        id: 'world-b1',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '세계 짝꿍 카드',
+        subtitle: '유명한 것과 나라',
+        description: '카드를 뒤집어 유명한 건물·음식과 나라를 짝지어요!',
+        playable: true,
+        gameId: 'wonder-pairs',
+        isBonus: true,
+      },
+      {
+        id: 'world-b2',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '세계 여행 달리기',
+        subtitle: '인사말 · 더운 곳 추운 곳',
+        description: '세계 인사말과 생활 모습을 보고 정답 문으로 달려요!',
+        playable: true,
+        gameId: 'travel-runner',
+        isBonus: true,
+      },
     ],
   },
   {
@@ -676,6 +760,7 @@ export const WORLDS = [
     groundTop: '#65A30D',
     groundBottom: '#9A3412',
     nodeColor: '#D97706',
+    mapPages: [['본편', 6], ['🎮 보너스', 2]],
     stages: [
       {
         id: 'kr-1',
@@ -732,6 +817,26 @@ export const WORLDS = [
         gameId: 'korea-boss',
         isBoss: true,
       },
+      {
+        id: 'kr-b1',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '역사 인물 짝꿍',
+        subtitle: '인물과 한 일',
+        description: '카드를 뒤집어 역사 인물과 그 사람이 한 일을 짝지어요!',
+        playable: true,
+        gameId: 'hero-pairs',
+        isBonus: true,
+      },
+      {
+        id: 'kr-b2',
+        unit: '🎮 보너스 액션 게임 · 언제든 열려 있어요',
+        title: '시간 여행 달리기',
+        subtitle: '보물과 나라',
+        description: '역사 보물이 나온 나라의 문으로 달려요!',
+        playable: true,
+        gameId: 'time-runner',
+        isBonus: true,
+      },
     ],
   },
 ];
@@ -776,11 +881,13 @@ export function getMapPages(world) {
 }
 
 /**
- * A stage under construction never blocks the road: once the stage before it is
+ * Bonus stages (isBonus) are always open. A stage under construction never blocks the road: once the stage before it is
  * open, the next stage opens too, so built games later in the world stay reachable.
  */
 export function isStageUnlocked(world, idx, clearedStages) {
   if (idx <= 0) return true;
+  // 🎮 보너스 action games are open from the start.
+  if (world.stages[idx].isBonus) return true;
   // A stage that was already cleared always stays open.
   if (clearedStages[world.stages[idx].id]) return true;
   const prev = world.stages[idx - 1];

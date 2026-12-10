@@ -58,6 +58,17 @@ export const gameLoaders = {
   'hangul-lab': () => import('./arcade/history/HangulLab'),
   'turtle-ship': () => import('./arcade/history/TurtleShip'),
   'korea-boss': () => import('./arcade/history/KoreaBoss'),
+  // Bonus action games (a 🎮 보너스 map page in each world).
+  'season-basket': () => import('./arcade/nature/SeasonBasket'),
+  'animal-home': () => import('./arcade/nature/AnimalHome'),
+  'healthy-catch': () => import('./arcade/me/HealthyCatch'),
+  'body-pairs': () => import('./arcade/me/BodyPairs'),
+  'recycle-sort': () => import('./arcade/town/RecycleSort'),
+  'helper-runner': () => import('./arcade/town/HelperRunner'),
+  'wonder-pairs': () => import('./arcade/world/WonderPairs'),
+  'travel-runner': () => import('./arcade/world/TravelRunner'),
+  'hero-pairs': () => import('./arcade/history/HeroPairs'),
+  'time-runner': () => import('./arcade/history/TimeRunner'),
   // Curriculum stages share one quiz engine; one chunk per world.
   'quest-math': () => import('./quest/banks/math'),
   'quest-nature': () => import('./quest/banks/nature'),

@@ -7,6 +7,7 @@ import { getWorldById } from '../../data/academyData';
 import { useAcademyStore } from '../../store/useAcademyStore';
 import { playClick, playCoin, playFanfare, playFever, playSuccess, playWrong } from '../../utils/sound';
 import { speak, stopSpeaking } from '../../utils/speech';
+import { JihoFace } from './kit';
 
 /**
  * Shared frame for the dedicated arcade games: a how-to-play briefing, the
@@ -23,7 +24,14 @@ import { speak, stopSpeaking } from '../../utils/speech';
  * The frame adds the shared game feel: coins fly to the wallet, a streak
  * badge with a fanfare at 3 / 5 / 8 in a row, a gentle shake on a mistake,
  * a halfway cheer, and the best streak on the result card.
+ *
+ * Fever: from 3 in a row the store pays double coins; the card glows and the
+ * coin text shows the real amount. Once a run a lucky treasure chest pops up
+ * for a few seconds; tapping it gives bonus coins. Jiho (the player) reacts
+ * in the speech bar: happy on a hit, surprised on a miss.
  */
+
+const CHEST_COINS = 15;
 
 export function rectCenter(el) {
   const r = el?.getBoundingClientRect?.();
@@ -48,6 +56,7 @@ export default function ArcadeShell({
 
   const addReward = useAcademyStore((s) => s.addReward);
   const resetCombo = useAcademyStore((s) => s.resetCombo);
+  const addBonusCoins = useAcademyStore((s) => s.addBonusCoins);
   const completeStage = useAcademyStore((s) => s.completeStage);
 
   const [phase, setPhase] = useState('intro');
@@ -59,6 +68,11 @@ export default function ArcadeShell({
   const [streak, setStreak] = useState(0);
   const shakeCtl = useAnimationControls();
   const [banner, setBanner] = useState(null);
+  const [fever, setFever] = useState(false);
+  const [chest, setChest] = useState(null);
+  const luckyAtRef = useRef(0);
+  const chestTimer = useRef(null);
+  const chestOpenedRef = useRef(false);
   const hitsRef = useRef(0);
   const streakRef = useRef(0);
   const bestRef = useRef(0);
@@ -96,7 +110,8 @@ export default function ArcadeShell({
       if (doneRef.current) return;
       playSuccess();
       setTimeout(playCoin, 150);
-      addReward({ baseCoins: 5, baseStars: 0, noMistake: true });
+      const reward = addReward({ baseCoins: 5, baseStars: 0, noMistake: true }) || {};
+      setFever(Boolean(reward.feverActive));
       hitsRef.current += 1;
       setHits(hitsRef.current);
       streakRef.current += 1;
@@ -106,7 +121,8 @@ export default function ArcadeShell({
       const c = rectCenter(el) || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
       fxBus.burst({ ...c, color: '#FBD000', count: 16 });
       fxBus.flyBlocks({ fromX: c.x, fromY: c.y, toX: window.innerWidth - 70, toY: 28, count: 4, color: '#FBD000', size: 11 });
-      fxBus.comicText({ text: STREAK_CHEER[n] || '+5', x: c.x, y: c.y - 30, color: STREAK_CHEER[n] ? '#F97316' : '#FBD000' });
+      const coinText = reward.earnedCoins ? `+${reward.earnedCoins}${reward.feverActive ? ' x2' : ''}` : '+5';
+      fxBus.comicText({ text: STREAK_CHEER[n] || coinText, x: c.x, y: c.y - 30, color: STREAK_CHEER[n] || reward.feverActive ? '#F97316' : '#FBD000' });
       if (STREAK_CHEER[n]) {
         setTimeout(playFever, 260);
         fxBus.shockwave({ ...c, color: '#F97316' });
@@ -118,6 +134,12 @@ export default function ArcadeShell({
       } else if (goal - hitsRef.current === 1) {
         setBanner({ text: '마지막 하나! 🏁', key: Date.now() });
         setTimeout(() => setBanner(null), 1400);
+      }
+      if (hitsRef.current === luckyAtRef.current && hitsRef.current < goal) {
+        clearTimeout(chestTimer.current);
+        chestOpenedRef.current = false;
+        setChest({ x: 12 + Math.random() * 70, key: Date.now() });
+        chestTimer.current = setTimeout(() => setChest(null), 5000);
       }
       const praise = n >= 3 ? `${n}연속! ` : PRAISE[Math.floor(Math.random() * PRAISE.length)];
       say(praise + text, 'good', { force: true });
@@ -138,14 +160,38 @@ export default function ArcadeShell({
       setMistakes(mistakesRef.current);
       streakRef.current = 0;
       setStreak(0);
+      setFever(false);
       shakeCtl.start({ x: [0, -7, 7, -4, 4, 0], transition: { duration: 0.35 } });
       say(text, 'bad');
     },
     [resetCombo, say, shakeCtl],
   );
 
+  const openChest = (e) => {
+    // the chest pays once, even on a fast double tap or while it fades out
+    if (!chest || chestOpenedRef.current) return;
+    chestOpenedRef.current = true;
+    clearTimeout(chestTimer.current);
+    setChest(null);
+    addBonusCoins(CHEST_COINS);
+    playCoin();
+    setTimeout(playFever, 120);
+    const c = rectCenter(e.currentTarget) || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    fxBus.burst({ ...c, color: '#FBD000', count: 30 });
+    fxBus.flyBlocks({ fromX: c.x, fromY: c.y, toX: window.innerWidth - 70, toY: 28, count: 10, color: '#FBD000', size: 12 });
+    fxBus.comicText({ text: `보물상자! +${CHEST_COINS}`, x: c.x, y: c.y - 40, color: '#F97316' });
+    say(`보물상자를 열었어요! 코인 ${CHEST_COINS}개 보너스!`, 'good', { force: true });
+  };
+
+  useEffect(() => () => clearTimeout(chestTimer.current), []);
+
   const start = () => {
     playClick();
+    clearTimeout(chestTimer.current);
+    setChest(null);
+    setFever(false);
+    // one lucky chest per run, somewhere between 30% and 80% of the goal
+    luckyAtRef.current = goal >= 5 ? Math.max(2, Math.round(goal * (0.3 + Math.random() * 0.5))) : 0;
     hitsRef.current = 0;
     mistakesRef.current = 0;
     doneRef.current = false;
@@ -187,7 +233,7 @@ export default function ArcadeShell({
               className="rounded-full border-[3px] border-slate-900 px-4 py-1 text-xs font-black text-white shadow-[0_3px_0_#0f172a]"
               style={{ backgroundColor: world.nodeColor }}
             >
-              STAGE {stage.code} · 🎮 전용 게임{stage.isBoss ? ' · 보스 성' : ''}
+              STAGE {stage.code} · {stage.isBonus ? '🎮 보너스 액션 게임' : '🎮 전용 게임'}{stage.isBoss ? ' · 보스 성' : ''}
             </span>
             <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 1.8, repeat: Infinity }} className="text-6xl">
               {hero}
@@ -243,6 +289,18 @@ export default function ArcadeShell({
                   🔥 {streak}연속
                 </motion.span>
               )}
+              {fever && (
+                <motion.span
+                  key="fever"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [1, 1.12, 1] }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.8, repeat: Infinity }}
+                  className="hidden sm:inline rounded-full border-[3px] border-slate-900 bg-gradient-to-r from-[#F97316] to-[#E52521] px-2.5 py-0.5 font-game text-sm text-white whitespace-nowrap shadow-[0_2px_0_#0f172a]"
+                >
+                  피버! 코인 x2
+                </motion.span>
+              )}
             </AnimatePresence>
             <span className="font-game text-lg text-slate-900 whitespace-nowrap">
               🎯 {hits} / {goal}
@@ -251,9 +309,28 @@ export default function ArcadeShell({
 
           <motion.section
             animate={shakeCtl}
-            className="mario-card relative flex-1 min-h-0 rounded-3xl bg-[#FFFDF5] overflow-hidden"
+            className={`mario-card relative flex-1 min-h-0 rounded-3xl bg-[#FFFDF5] overflow-hidden ${fever ? 'outline outline-[5px] outline-[#F97316] outline-offset-2' : ''}`}
           >
             <Game key={run} api={api} />
+            <AnimatePresence>
+              {chest && (
+                <motion.button
+                  key={chest.key}
+                  type="button"
+                  aria-label="보물상자 열기"
+                  onClick={openChest}
+                  initial={{ y: -80, scale: 0.4, opacity: 0 }}
+                  animate={{ y: [0, -10, 0], scale: 1, opacity: 1, rotate: [0, -6, 6, 0] }}
+                  exit={{ scale: 0, opacity: 0, pointerEvents: 'none' }}
+                  transition={{ y: { duration: 0.7, repeat: Infinity }, rotate: { duration: 0.7, repeat: Infinity } }}
+                  style={{ left: `calc(${chest.x}% - 44px)` }}
+                  className="absolute top-14 z-50 w-[88px] flex flex-col items-center cursor-pointer"
+                >
+                  <span className="text-6xl drop-shadow-[0_4px_0_rgba(15,23,42,0.6)]">🎁</span>
+                  <span className="rounded-full border-2 border-slate-900 bg-[#FBD000] px-2 text-xs font-black text-slate-900">눌러서 열기!</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
             <AnimatePresence>
               {banner && (
                 <motion.div
@@ -270,7 +347,7 @@ export default function ArcadeShell({
           </motion.section>
 
           <div className="h-[64px] shrink-0 flex items-center gap-3">
-            <div className="text-4xl shrink-0">{hero}</div>
+            <JihoFace mood={message?.tone === 'good' ? 'happy' : message?.tone === 'bad' ? 'surprised' : 'idle'} className="w-14 h-14" />
             <AnimatePresence mode="wait">
               {message ? (
                 <motion.div
@@ -309,6 +386,9 @@ export default function ArcadeShell({
             animate={{ scale: 1, opacity: 1 }}
             className="mario-card w-full max-w-xl rounded-3xl bg-[#FFFDF5] p-6 flex flex-col items-center text-center gap-3"
           >
+            <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
+              <JihoFace mood="happy" className="w-20 h-20" />
+            </motion.div>
             <div className="font-game text-3xl text-slate-950">STAGE {stage.code} 클리어! 🎉</div>
             <div className="flex gap-2">
               {[1, 2, 3].map((s) => (

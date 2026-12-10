@@ -60,6 +60,9 @@ export const useAcademyStore = create(
 
       resetCombo: () => set({ combo: 0, feverActive: false }),
 
+      /** A surprise bonus inside a game (the lucky treasure chest); no combo or mission change. */
+      addBonusCoins: (amount) => set((state) => ({ coins: state.coins + amount })),
+
       /**
        * Records a cleared stage on the Super Mario world map,
        * unlocking the next stage sequentially and granting coins & stars.

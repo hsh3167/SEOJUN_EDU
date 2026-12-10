@@ -268,6 +268,8 @@ export default function WorldMap({ worldId, onBackHome, onOpenStage, onOpenColle
                     <Lock className="w-6 h-6 text-slate-700" />
                   ) : stage.isBoss ? (
                     <Castle className="w-7 h-7 stroke-[2.5]" />
+                  ) : stage.isBonus && !isCleared ? (
+                    <span className="text-2xl leading-none">🎮</span>
                   ) : isCleared ? (
                     <Flag className="w-6 h-6 fill-white" />
                   ) : (
